@@ -513,7 +513,7 @@ if (!function_exists('policy_missing_variables')) {
         $type = $missing[$name]['type'];
         if ($onlyManager) {
             if (!str_starts_with($type, 'list:')) {
-                return ['ok' => false, 'error' => '"Only OPNManager" applies to address lists'];
+                return ['ok' => false, 'error' => '"Only Niyantrak" applies to address lists'];
             }
             $value = (string)platform_setting('policy_manager_source_ips', '');
         }

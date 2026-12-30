@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please report security issues through
-[GitHub Private Vulnerability Reporting](https://github.com/agit8or1/OPNMGR/security/advisories/new)
+[GitHub Private Vulnerability Reporting](https://github.com/dr1320/Niyantrak/security/advisories/new)
 rather than opening a public issue. If you cannot use GitHub, email
 [agit8or@gmail.com](mailto:agit8or@gmail.com) instead; this is also the address automated
 scanners report to.
@@ -16,7 +16,7 @@ Supported for security fixes: the current minor release (see [VERSION](VERSION))
 Reported concerns are investigated and prioritised by severity, exposure and potential impact. Internal remediation
 targets: actively exploited issues are triaged immediately; critical within 48 hours, high within 7 days, medium
 within 30 days and low within 90 days. Fixed vulnerabilities are disclosed through
-[GitHub security advisories](https://github.com/agit8or1/OPNMGR/security/advisories).
+[GitHub security advisories](https://github.com/dr1320/Niyantrak/security/advisories).
 
 ## Security & Code Quality
 
@@ -32,7 +32,7 @@ No software can be guaranteed free of vulnerabilities; the practices are describ
 
 ## Threat model
 
-OPNManager is self-hosted software that an MSP runs on its own server to manage the
+Niyantrak is self-hosted software that an MSP runs on its own server to manage the
 OPNsense firewalls of the customers it supports. It holds credentials for, and can execute
 commands on, every firewall in the fleet. Two consequences shape the design:
 
@@ -184,7 +184,7 @@ backfill does not have to be synchronised with a code deploy.
 
 ## Remote command execution
 
-OPNManager needs to run things on managed firewalls. That capability is split rather than
+Niyantrak needs to run things on managed firewalls. That capability is split rather than
 removed.
 
 **Structured actions** (`api/queue_action.php`) — a fixed catalogue addressed by action id
@@ -471,7 +471,7 @@ installer, the in-app update and `scripts/deploy.sh` refuse to activate code on 
 
 ## AI and external data
 
-AI features are optional and **off by default**. Nothing in OPNManager requires them:
+AI features are optional and **off by default**. Nothing in Niyantrak requires them:
 configuration search, the security checks, health monitoring, update management, drift
 detection, alerting and backups are all deterministic and work with AI disabled.
 

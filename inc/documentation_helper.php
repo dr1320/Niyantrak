@@ -31,7 +31,7 @@ function getDocumentationPage($pageKey) {
             // Replace version placeholders dynamically
             if (defined('APP_VERSION')) {
                 $page['content'] = str_replace('{{APP_VERSION}}', APP_VERSION, $page['content']);
-                $page['content'] = preg_replace('/(OPNManager v)[0-9.]+/', '$1' . APP_VERSION, $page['content']);
+                $page['content'] = preg_replace('/((?:OPNManager|Niyantrak) v)[0-9.]+/', '$1' . APP_VERSION, $page['content']);
             }
             if (defined('APP_VERSION_DATE')) {
                 $page['content'] = str_replace('{{APP_VERSION_DATE}}', APP_VERSION_DATE, $page['content']);

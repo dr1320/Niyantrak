@@ -56,7 +56,7 @@ include __DIR__ . '/inc/header.php';
 <div class="page-header"><h1>DNS filtering</h1>
   <div class="page-actions"><a class="btn btn-secondary" href="/security_feeds.php">Manage feeds</a></div>
   <p class="page-description">Stop devices from reaching malware, phishing and scam sites by refusing to look up their names. The firewall's DNS resolver
-    (Unbound) checks every look-up against the lists you choose. OPNManager prepares a plan that you review and approve before anything changes.</p></div>
+    (Unbound) checks every look-up against the lists you choose. Niyantrak prepares a plan that you review and approve before anything changes.</p></div>
 <?php require __DIR__ . '/inc/security_subnav.php'; ?>
 <?php if ($notice !== null): ?><div class="alert alert-<?= $h($noticeType) ?>" role="alert"><?= $h($notice) ?></div><?php endif; ?>
 
@@ -82,7 +82,7 @@ include __DIR__ . '/inc/header.php';
         </div>
         <?php endforeach; ?>
         <?php if ($feeds): ?>
-        <div class="small fw-medium mt-2">Your domain feeds (served by OPNManager)</div>
+        <div class="small fw-medium mt-2">Your domain feeds (served by Niyantrak)</div>
         <div class="vstack gap-1">
           <?php foreach ($feeds as $p): ?>
           <div class="form-check"><input class="form-check-input" type="checkbox" name="feeds[]" value="<?= $h($p['slug']) ?>" id="df-<?= (int)$p['id'] ?>" <?= $p['delivery']['ok'] ? '' : 'disabled' ?>>
@@ -113,7 +113,7 @@ include __DIR__ . '/inc/header.php';
             <div class="text-muted">One per line, at most 64. Longer lists: add a custom feed.</div></div>
           <div class="col-md-6"><label class="form-label mb-0" for="ad">Never block these domains</label>
             <textarea class="form-control form-control-sm" id="ad" name="allow_domains" rows="3" placeholder="partner.example.com"></textarea>
-            <div class="text-muted">The OPNManager server's name is always allowed.</div></div>
+            <div class="text-muted">The Niyantrak server's name is always allowed.</div></div>
           <div class="col-md-6"><label class="form-label mb-0" for="sn">Only for these client networks</label>
             <input class="form-control form-control-sm" id="sn" name="source_nets" placeholder="all clients">
             <div class="text-muted">Networks, comma separated (for example 192.168.10.0/24). Empty: every client.</div></div>
@@ -155,7 +155,7 @@ include __DIR__ . '/inc/header.php';
         <li>Only devices that ask this firewall for DNS are filtered. Add the <a href="/security_profiles.php">"Force DNS through the firewall"</a> protection so they cannot bypass it.</li>
         <li>Large lists need memory: prefer the Mini or Medium threat list on small firewalls.</li>
       </ul>
-      <p class="mb-0 text-muted">Lists from OPNsense's catalogue are downloaded by each firewall from their publishers (Hagezi lists: GPL-3.0). OPNManager does not
+      <p class="mb-0 text-muted">Lists from OPNsense's catalogue are downloaded by each firewall from their publishers (Hagezi lists: GPL-3.0). Niyantrak does not
         redistribute them.</p>
     </section>
   </div>

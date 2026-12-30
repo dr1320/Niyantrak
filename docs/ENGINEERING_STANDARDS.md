@@ -1,4 +1,4 @@
-<!-- Shared AGIT0R standard, added verbatim 2026-12-16. The sections after it ("How OPNManager meets these standards" and "OPNManager security and code quality program") are specific to this repository. This file is the single authoritative engineering standard: AGENTS.md, CLAUDE.md, CONTRIBUTING.md, docs/TESTING.md and docs/RELEASE_CHECKLIST.md refer to it instead of restating it. -->
+<!-- Shared AGIT0R standard, added verbatim 2026-12-16. The sections after it ("How Niyantrak meets these standards" and "Niyantrak security and code quality program") are specific to this repository. This file is the single authoritative engineering standard: AGENTS.md, CLAUDE.md, CONTRIBUTING.md, docs/TESTING.md and docs/RELEASE_CHECKLIST.md refer to it instead of restating it. -->
 
 # AGIT0R ENGINEERING, SECURITY & CODE QUALITY STANDARDS
 
@@ -300,7 +300,7 @@ Preserve existing architecture and functionality. Identify product-specific risk
 
 ---
 
-## How OPNManager meets these standards (2026-12-16, updated 2026-12-17)
+## How Niyantrak meets these standards (2026-12-16, updated 2026-12-17)
 
 This maps each section above to what the repository actually does, with the gaps stated. Details of every CI
 check are in [CODE_ASSURANCE.md](CODE_ASSURANCE.md); development rules are in [AGENTS.md](../AGENTS.md).
@@ -320,7 +320,7 @@ check are in [CODE_ASSURANCE.md](CODE_ASSURANCE.md); development rules are in [A
 
 ---
 
-## OPNManager security and code quality program (3.129.0, 2026-12-17)
+## Niyantrak security and code quality program (3.129.0, 2026-12-17)
 
 A permanent requirement for every change, by people and by AI agents (Claude Code, Codex and others). It adds to the
 shared standard above; where the two differ, the stricter rule applies.
@@ -346,9 +346,9 @@ shared standard above; where the two differ, the stricter rule applies.
 
 A feature is complete only when its security, performance, maintainability and reliability have been considered.
 
-### Product-specific requirements (OPNManager)
+### Product-specific requirements (Niyantrak)
 
-OPNManager holds credentials for, and runs commands on, every firewall it manages. Every change is reviewed for:
+Niyantrak holds credentials for, and runs commands on, every firewall it manages. Every change is reviewed for:
 
 | Area | Requirement | Where it is enforced |
 |---|---|---|

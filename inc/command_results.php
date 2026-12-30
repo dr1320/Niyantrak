@@ -175,7 +175,7 @@ if (!function_exists('record_agent_command_result')) {
         if (($command['action'] ?? '') === 'agent_update') {
             $updateOutcome = agent_update_command_outcome($command, $normalized, $decoded);
             $normalized = $updateOutcome['status'];
-            $decoded .= "\n\n=== OPNManager ===\n" . $updateOutcome['note'];
+            $decoded .= "\n\n=== Niyantrak ===\n" . $updateOutcome['note'];
         }
 
         // --- store -----------------------------------------------------------

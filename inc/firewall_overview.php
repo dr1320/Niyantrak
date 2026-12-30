@@ -366,7 +366,7 @@ if (!function_exists('fd_overview_data')) {
         // 3.143.0: one click for the usual case. Offered to those who may approve and push; two-person approval is checked
         // when it is pressed (the plan page opens instead).
         $push = (can('template.approve') && can('template.apply'))
-            ? '<button class="btn btn-sm btn-primary" name="then" value="push" data-confirm="Push this profile to the firewall? OPNManager gets a fresh backup, builds the plan and pushes it if it has no blocker. The firewall takes a backup first and rolls back on its own if it stops checking in." data-confirm-label="Push profile">'
+            ? '<button class="btn btn-sm btn-primary" name="then" value="push" data-confirm="Push this profile to the firewall? Niyantrak gets a fresh backup, builds the plan and pushes it if it has no blocker. The firewall takes a backup first and rolls back on its own if it stops checking in." data-confirm-label="Push profile">'
               . '<i class="fas fa-paper-plane me-1" aria-hidden="true"></i>Push profile</button>'
             : '';
         $opts = '';
@@ -406,6 +406,6 @@ if (!function_exists('fd_overview_data')) {
             . '<input type="hidden" name="profile_id" value="' . (int)$profile['id'] . '">'
             . '<button class="btn btn-sm btn-outline-danger"><i class="fas fa-circle-minus me-1" aria-hidden="true"></i>Remove from this firewall</button>'
             . '<div class="form-text">' . $h($note) . ' and shows the plan to remove everything the profile put on the firewall; Push plan applies it with a backup and automatic rollback. '
-            . 'Every profile starts with rules that keep OPNManager\'s own connection to the firewall open, and a change that is not confirmed is rolled back by the firewall itself.</div></form>';
+            . 'Every profile starts with rules that keep Niyantrak\'s own connection to the firewall open, and a change that is not confirmed is rolled back by the firewall itself.</div></form>';
     }
 }

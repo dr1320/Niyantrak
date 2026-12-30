@@ -100,7 +100,7 @@ elseif ($fid):
 <div class="page-header"><h1>Exposure: <?= $h($fw['hostname']) ?></h1>
   <div class="page-actions"><a class="btn btn-secondary" href="/security_exposure.php">All firewalls</a>
     <?php if ($canAccept): ?><form method="post" class="d-inline"><?= $hidden ?><input type="hidden" name="action" value="assess"><button class="btn btn-secondary">Assess now</button></form><?php endif; ?></div>
-  <p class="page-description">From the firewall's newest configuration backup and OPNManager's records. 0 is the lowest assessed risk, 100 the highest.</p></div>
+  <p class="page-description">From the firewall's newest configuration backup and Niyantrak's records. 0 is the lowest assessed risk, 100 the highest.</p></div>
 <?php require __DIR__ . '/inc/security_subnav.php'; ?>
 <?php if ($notice !== null): ?><div class="alert alert-<?= $h($noticeType) ?>"><?= $h($notice) ?></div><?php endif; ?>
 <?php if (!$a): ?><div class="empty-state"><div class="empty-title">Not assessed yet</div><div>Use Assess now, or wait for the next scheduled assessment.</div></div>
@@ -190,7 +190,7 @@ else:
     <?php if ($canAccept): ?><form method="post" class="d-inline"><?= $hidden ?><input type="hidden" name="action" value="assess"><button class="btn btn-secondary">Assess now</button></form><?php endif; ?>
     <a class="btn btn-secondary" href="/security_exposure.php?weights=1">Weights</a>
     <?php if ($customer): ?><a class="btn btn-secondary" href="/security_exposure_report.php?customer=<?= $customer ?>">Customer report</a><?php endif; ?></div>
-  <p class="page-description">What each firewall exposes to the internet and which protections are missing, from configuration backups and OPNManager's records only.
+  <p class="page-description">What each firewall exposes to the internet and which protections are missing, from configuration backups and Niyantrak's records only.
     0 is the lowest assessed risk, 100 the highest. Checks that cannot be made count as risk, never as safe.</p></div>
 <?php $autoOn = exposure_auto_enabled(); $lastAt = db()->query('SELECT MAX(computed_at) FROM exposure_assessments')->fetchColumn(); ?>
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3 small">

@@ -999,7 +999,7 @@ if (!function_exists('policy_rule_edit_ops')) {
                 }
                 $cur = policy_rule_edit_read($n, $s);
                 if ($cur['managed']) {
-                    $plan['errors'][] = "This rule is managed by an OPNManager template ('{$cur['description']}'); change the template instead";
+                    $plan['errors'][] = "This rule is managed by a Niyantrak template ('{$cur['description']}'); change the template instead";
                     continue;
                 }
                 if (!hash_equals($o['fingerprint'], policy_rule_edit_fingerprint($n, $s, $o['op']))) {

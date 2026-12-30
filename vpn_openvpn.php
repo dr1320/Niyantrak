@@ -95,7 +95,7 @@ $depId = (int)($result['deployment_id'] ?? 0);
 <div class="card mb-3">
   <div class="card-header"><h2 class="section-title mb-0">Profile for <?= $h($clientName) ?></h2></div>
   <div class="card-body">
-    <div class="alert alert-warning" role="alert"><strong>Save it now.</strong> This profile contains the client's private key. OPNManager does not keep it and
+    <div class="alert alert-warning" role="alert"><strong>Save it now.</strong> This profile contains the client's private key. Niyantrak does not keep it and
       cannot show it again; if it is lost, issue a new certificate. Hand it over directly or through a secure channel, never by email.</div>
     <label class="form-label" for="ov-config">Profile (.ovpn) for OpenVPN Connect or the OpenVPN client</label>
     <textarea class="form-control font-monospace small" id="ov-config" rows="10" readonly spellcheck="false"><?= $h($config) ?></textarea>

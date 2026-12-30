@@ -511,7 +511,7 @@ if (!function_exists('policy_hmo_fingerprint')) {
                 continue;
             }
             if ($f['layout'] === 'mvc' && policy_wg_is_owned($o['ref'], [])) {
-                $plan['errors'][] = 'This IPsec tunnel was created by OPNManager; change it from the IPsec section of the VPN tab instead';
+                $plan['errors'][] = 'This IPsec tunnel was created by Niyantrak; change it from the IPsec section of the VPN tab instead';
                 continue;
             }
             $t = policy_hmo_ipsec_describe($root, $f, $o['ref']);
@@ -736,7 +736,7 @@ if (!function_exists('policy_hmo_fingerprint')) {
                 continue;
             }
             if ($f['layout'] === 'mvc' && policy_wg_is_owned($o['ref'], [])) {
-                $plan['errors'][] = 'This OpenVPN instance was created by OPNManager; change it from its own section of the VPN tab instead';
+                $plan['errors'][] = 'This OpenVPN instance was created by Niyantrak; change it from its own section of the VPN tab instead';
                 continue;
             }
             $t = policy_hmo_ovpn_describe($f, $o['ref']);

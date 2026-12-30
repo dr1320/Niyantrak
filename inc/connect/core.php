@@ -107,7 +107,7 @@ if (!function_exists('connect_setting')) {
 
     function connect_app(): array
     {
-        $name = connect_setting('brand_name', '') ?: 'OPNManager';
+        $name = connect_setting('brand_name', '') ?: (defined('APP_NAME') ? APP_NAME : 'Niyantrak');
         return ['type' => CONNECT_APP_TYPE, 'version' => defined('APP_VERSION') ? APP_VERSION : '0',
                 'display_name' => mb_substr($name, 0, 60), 'installation_id' => connect_installation_id()];
     }
@@ -510,7 +510,7 @@ if (!function_exists('connect_host_kit')) {
     function connect_require_allowed_peer(string $appType): void
     {
         if (!in_array($appType, connect_allowed_peers(), true)) {
-            throw new ConnectError(ConnectError::ACCESS_DENIED, 'OPNManager connects only to ' . implode(', ', connect_allowed_peers())
+            throw new ConnectError(ConnectError::ACCESS_DENIED, 'Niyantrak connects only to ' . implode(', ', connect_allowed_peers())
                 . ' (the hub); this application is not an allowed peer', 403);
         }
     }

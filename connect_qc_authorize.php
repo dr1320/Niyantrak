@@ -73,14 +73,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 include __DIR__ . '/inc/header.php';
 ?>
 <div class="page-header"><h1>Quick Connect request</h1>
-  <p class="page-description">Another application asks to connect to OPNManager. Preview: the Agit8or Connect protocol has not been independently security-reviewed.</p>
+  <p class="page-description">Another application asks to connect to Niyantrak. Preview: the Agit8or Connect protocol has not been independently security-reviewed.</p>
 </div>
 <?php if ($error !== null): ?>
   <div class="alert alert-danger" id="qc-error">Quick Connect refused: <?= $h($error) ?></div>
   <p class="small"><a href="/connected_applications.php">Connected Applications</a></p>
 <?php elseif ($view !== null): $i = $view['initiator']; ?>
   <div class="row"><div class="col-lg-8"><div class="card p-3">
-    <p class="mb-2"><strong><?= $h($i['display_name'] ?: $i['type']) ?></strong> asks to connect to this OPNManager.
+    <p class="mb-2"><strong><?= $h($i['display_name'] ?: $i['type']) ?></strong> asks to connect to this Niyantrak.
       Approve only if you, or someone you trust, just started this from that application.</p>
     <table class="table table-sm table-dark small mb-2"><tbody>
       <tr><th scope="row">Application</th><td><?= $h($i['type']) ?> <?= $h($i['version']) ?></td></tr>

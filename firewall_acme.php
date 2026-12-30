@@ -76,7 +76,7 @@ include __DIR__ . '/inc/header.php';
   <h1>Firewall certificate (ACME) <span class="text-muted fw-normal">· <?= $h($fw['hostname']) ?></span></h1>
   <div class="page-actions"><a class="btn btn-secondary" href="/firewall_health.php?firewall=<?= $fid ?>"><i class="fas fa-arrow-left" aria-hidden="true"></i>Back to health</a></div>
 </div>
-<p class="page-description">Issue and renew this firewall's certificate with the ACME client plugin on the firewall. OPNManager configures the
+<p class="page-description">Issue and renew this firewall's certificate with the ACME client plugin on the firewall. Niyantrak configures the
   plugin through a reviewed deployment; the firewall creates its own key and talks to the certificate authority itself.</p>
 <?php if ($errors): ?>
   <div class="alert alert-<?= $depId ? 'warning' : 'danger' ?>" role="alert"><?= $depId ? 'Saved, but the deployment could not be planned cleanly:' : 'Nothing was changed:' ?>
@@ -124,7 +124,7 @@ include __DIR__ . '/inc/header.php';
     <?php endif; ?>
   </div></div></div>
   <div class="col-lg-6"><div class="card h-100"><div class="card-body">
-    <h2 class="section-title">Configuration from OPNManager</h2>
+    <h2 class="section-title">Configuration from Niyantrak</h2>
     <?php if ($c): ?>
       <dl class="row small mb-0">
         <dt class="col-sm-4">Names</dt><dd class="col-sm-8 font-monospace"><?= $h(implode(', ', (array)$c['domains'])) ?></dd>
@@ -137,7 +137,7 @@ include __DIR__ . '/inc/header.php';
         <?php endif; ?>
       </dl>
     <?php else: ?>
-      <p class="text-muted mb-0">None<?= $cur['component'] ? ' (removed)' : '' ?>. Certificates made by hand in the plugin are not changed by OPNManager.</p>
+      <p class="text-muted mb-0">None<?= $cur['component'] ? ' (removed)' : '' ?>. Certificates made by hand in the plugin are not changed by Niyantrak.</p>
     <?php endif; ?>
   </div></div></div>
 </div>
@@ -209,7 +209,7 @@ include __DIR__ . '/inc/header.php';
   <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="acme-gui" name="restart_gui" value="1" <?= $v['restart_gui'] ? 'checked' : '' ?>>
     <label class="form-check-label" for="acme-gui">Restart the web GUI after the certificate is issued or renewed</label></div>
   <p class="small text-muted mb-0">The web GUI keeps its current certificate until you select the issued one on the firewall (System &gt; Settings &gt; Administration).
-    OPNManager never changes that choice, the agent's connection or any tunnel.</p>
+    Niyantrak never changes that choice, the agent's connection or any tunnel.</p>
   <div class="d-flex flex-wrap gap-2">
     <button class="btn btn-outline-primary" type="submit" name="action" value="preview"><i class="fas fa-eye" aria-hidden="true"></i>Preview</button>
     <button class="btn btn-primary" type="submit" name="action" value="save"><i class="fas fa-list-check" aria-hidden="true"></i>Save and plan</button>
@@ -218,7 +218,7 @@ include __DIR__ . '/inc/header.php';
 <?php if ($c): ?>
 <form method="post" action="/firewall_acme.php" class="card card-body content-narrow" aria-label="Remove the ACME configuration">
   <input type="hidden" name="csrf" value="<?= $h(csrf_token()) ?>"><input type="hidden" name="firewall_id" value="<?= $fid ?>">
-  <p class="small mb-2">Removing deletes OPNManager's account, validation, action, certificate entry and renewal job from the plugin. Certificates already issued
+  <p class="small mb-2">Removing deletes Niyantrak's account, validation, action, certificate entry and renewal job from the plugin. Certificates already issued
     stay on the firewall until they expire.</p>
   <div><button class="btn btn-outline-danger" type="submit" name="action" value="remove"><i class="fas fa-trash" aria-hidden="true"></i>Plan removal</button></div>
 </form>

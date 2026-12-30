@@ -221,7 +221,7 @@ if (!function_exists('pfsense_release_verify')) {
         $min = (string)($body['min_manager_version'] ?? '');
         if ($min !== '' && version_compare(APP_VERSION, $min, '<')) {
             return agent_package_error('incompatible_manager', sprintf(
-                'pfSense agent %s needs OPNManager %s or newer; this manager is %s', $body['agent_version'], $min, APP_VERSION), []);
+                'pfSense agent %s needs Niyantrak %s or newer; this manager is %s', $body['agent_version'], $min, APP_VERSION), []);
         }
         if (($body['package'] ?? '') !== pfsense_package_name($v) || !preg_match('/^[0-9a-f]{64}$/', (string)$body['sha256'])) {
             return agent_package_error('release_invalid', 'The release names an unexpected package or checksum', $rem);

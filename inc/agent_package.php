@@ -239,7 +239,7 @@ if (!function_exists('agent_release_verify_envelope')) {
     function agent_release_verify_envelope($envelope, array $rem): array {
         if (!is_array($envelope) || ($envelope['format'] ?? '') !== AGENT_RELEASE_FORMAT) {
             return agent_package_error('release_invalid',
-                'The release record is not an OPNManager agent release (wrong or missing format field)', $rem);
+                'The release record is not a Niyantrak agent release (wrong or missing format field)', $rem);
         }
         foreach (['public_key', 'signature', 'body'] as $f) {
             if (!is_string($envelope[$f] ?? null) || $envelope[$f] === '') {
@@ -295,7 +295,7 @@ if (!function_exists('agent_release_check_compat')) {
         $min = (string)($body['min_manager_version'] ?? '');
         if ($min !== '' && version_compare(APP_VERSION, $min, '<')) {
             return agent_package_error('incompatible_manager', sprintf(
-                'Agent %s needs OPNManager %s or newer; this manager is %s. Upgrade the manager first',
+                'Agent %s needs Niyantrak %s or newer; this manager is %s. Upgrade the manager first',
                 $body['agent_version'], $min, APP_VERSION), []);
         }
         if (($body['package'] ?? '') !== agent_package_name($expectedVersion)

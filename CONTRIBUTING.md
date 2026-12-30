@@ -1,17 +1,17 @@
-# Contributing to OPNManager
+# Contributing to Niyantrak
 
 Thank you for helping. Issues and pull requests are welcome; there are
-[templates](https://github.com/agit8or1/OPNMGR/issues/new/choose) for bugs, features and questions.
+[templates](https://github.com/dr1320/Niyantrak/issues/new/choose) for bugs, features and questions.
 
 **Security issues are never reported in a public issue.** Use
-[private vulnerability reporting](https://github.com/agit8or1/OPNMGR/security/advisories/new) as described in
+[private vulnerability reporting](https://github.com/dr1320/Niyantrak/security/advisories/new) as described in
 [SECURITY.md](SECURITY.md).
 
 ## The rules every change follows
 
 - [docs/ENGINEERING_STANDARDS.md](docs/ENGINEERING_STANDARDS.md) is the single authoritative engineering, security and
   code quality standard: secure development, dependencies, code construction, performance, testing, remediation
-  targets and reporting. Read its OPNManager section before a first change.
+  targets and reporting. Read its Niyantrak section before a first change.
 - [AGENTS.md](AGENTS.md) holds the repository's working rules (roadmap reconciliation, versioning, schema, test
   databases). Claude Code reads it through [CLAUDE.md](CLAUDE.md); Codex and other agents read it directly.
 

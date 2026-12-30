@@ -105,7 +105,7 @@ include __DIR__ . '/inc/header.php';
   <a class="btn btn-primary" href="/policy_deploy.php?id=<?= $depId ?>"><i class="fas fa-list-check" aria-hidden="true"></i>Review the plan</a>
 </div></div>
 <?php elseif ($t): ?>
-<p class="text-muted content-narrow">This <?= $h($kindLabel) ?> was set up by hand on the firewall<?= $t['layout'] === 'legacy' ? ' (legacy configuration section)' : '' ?>. OPNManager changes
+<p class="text-muted content-narrow">This <?= $h($kindLabel) ?> was set up by hand on the firewall<?= $t['layout'] === 'legacy' ? ' (legacy configuration section)' : '' ?>. Niyantrak changes
   only the fields below, on this <?= $t['protocol'] === 'ipsec' ? 'tunnel' : 'instance' ?> only; identities, authentication, certificates, keys and ports stay as they are.
   The edit is planned against the newest backup and applied only after approval.</p>
 <form method="post" action="/vpn_hand_made_tunnel.php" class="card card-body vstack gap-3 content-narrow" aria-label="Edit <?= $h($kindLabel) ?>" autocomplete="off">

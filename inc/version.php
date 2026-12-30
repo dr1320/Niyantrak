@@ -1,6 +1,6 @@
 <?php
 /**
- * OPNManager Version Management
+ * Niyantrak Version Management
  * Single source of truth for all version information
  * Version is read from VERSION file to avoid hardcoding
  */
@@ -9,10 +9,10 @@
 $version_file = __DIR__ . '/../VERSION';
 $app_version = file_exists($version_file) ? trim(file_get_contents($version_file)) : '2.2.3';
 
-if (!defined('APP_NAME')) { define('APP_NAME', 'OPNManager'); }
+if (!defined('APP_NAME')) { define('APP_NAME', 'Niyantrak'); }
 if (!defined('APP_VERSION')) { define('APP_VERSION', $app_version); }
-if (!defined('APP_VERSION_DATE')) { define('APP_VERSION_DATE', '2026-12-29'); }
-if (!defined('APP_VERSION_NAME')) { define('APP_VERSION_NAME', 'No package installs from the web server'); }
+if (!defined('APP_VERSION_DATE')) { define('APP_VERSION_DATE', '2026-12-30'); }
+if (!defined('APP_VERSION_NAME')) { define('APP_VERSION_NAME', 'Rebrand project and application identity to Niyantrak'); }
 
 // AGENT_VERSION is THE single constant for "newest agent available to install".
 // Its value must match the newest released tarball in downloads/plugins/, because

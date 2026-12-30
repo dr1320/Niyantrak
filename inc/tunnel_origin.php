@@ -102,7 +102,7 @@ if (!function_exists('tunnel_origin')) {
         $u = db()->prepare("UPDATE tunnel_origin_tokens SET used_at = NOW()
                              WHERE kind = 'handoff' AND token_hash = ? AND session_id = ? AND used_at IS NULL AND expires_at >= NOW()");
         $u->execute([$hash, $sessionId]);
-        if ($u->rowCount() !== 1) { return $fail('The hand-over link is invalid, expired or already used. Open the firewall again from OPNManager.'); }
+        if ($u->rowCount() !== 1) { return $fail('The hand-over link is invalid, expired or already used. Open the firewall again from Niyantrak.'); }
         $q = db()->prepare("SELECT user_id, next_path FROM tunnel_origin_tokens WHERE token_hash = ?");
         $q->execute([$hash]);
         $row = $q->fetch(PDO::FETCH_ASSOC);

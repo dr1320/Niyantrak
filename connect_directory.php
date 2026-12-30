@@ -176,7 +176,7 @@ $hubMayRead = in_array(CONNECT_DIRECTORY_SCOPE, array_filter(explode(' ', (strin
 $hubAsked = in_array(CONNECT_DIRECTORY_SCOPE, array_filter(explode(' ', (string)$c['peer_requested_scopes'])), true);
 $peer = $c['peer_display_name'] ?: ucfirst((string)$c['peer_app_type']);
 $actionLabel = ['new' => 'Not linked', 'unchanged' => 'Linked, unchanged', 'rename' => 'Renamed at the hub', 'conflict' => 'Conflict',
-                'local_authority' => 'OPNManager keeps its name'];
+                'local_authority' => 'Niyantrak keeps its name'];
 $actionTone = ['new' => 'info', 'unchanged' => 'success', 'rename' => 'warning', 'conflict' => 'danger', 'local_authority' => 'secondary'];
 
 /** Rows of the preview for a step, with their index in the preview. */
@@ -257,7 +257,7 @@ include __DIR__ . '/inc/header.php';
         'link' => 'Link to existing customer "' . ($scopedCustomers[(int)$d['local_id']] ?? '#' . $d['local_id']) . '"',
         'rename' => 'Rename local customer to "' . $r['label'] . '"',
         'use_remote' => 'Resolve: take the hub\'s name "' . $r['label'] . '"',
-        'keep_local' => 'Resolve: keep the local name (OPNManager becomes the name authority for this customer)',
+        'keep_local' => 'Resolve: keep the local name (Niyantrak becomes the name authority for this customer)',
         default => $d['action'] }) ?></td></tr>
     <?php endforeach; ?></tbody></table>
     <form method="post" class="d-flex gap-2"><input type="hidden" name="csrf" value="<?= $h(csrf_token()) ?>"><input type="hidden" name="id" value="<?= $id ?>">
@@ -399,7 +399,7 @@ include __DIR__ . '/inc/header.php';
       <?php endforeach; ?></tbody></table></div></div>
   </div>
   <div class="card p-3 mt-3"><h2 class="h6">Linked customers (<?= count($links) ?>)</h2>
-    <p class="small">Name authority: <strong>hub</strong> proposes the hub's renames here; <strong>OPNManager</strong> keeps the local name, and the customer may then be
+    <p class="small">Name authority: <strong>hub</strong> proposes the hub's renames here; <strong>Niyantrak</strong> keeps the local name, and the customer may then be
       offered back to the hub on the Populate step (reverse synchronisation for that customer only).</p>
     <div class="table-responsive"><table class="table table-sm"><thead><tr><th scope="col">Customer</th><th scope="col">Hub customer ID</th><th scope="col">How</th><th scope="col">Name authority</th><th scope="col">Last sync</th><th scope="col">Last seen</th><th scope="col"><span class="visually-hidden">Select</span></th></tr></thead><tbody>
     <?php foreach ($links as $l): ?>
@@ -407,7 +407,7 @@ include __DIR__ . '/inc/header.php';
         <td><form method="post" class="d-flex gap-1"><input type="hidden" name="csrf" value="<?= $h(csrf_token()) ?>"><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="step" value="ongoing">
           <input type="hidden" name="link_id" value="<?= (int)$l['id'] ?>"><input type="hidden" name="action" value="authority">
           <select name="authority" class="form-select form-select-sm w-auto" data-autosubmit aria-label="Name authority" <?= can('connect.map') ? '' : 'disabled' ?>>
-            <option value="hub" <?= $l['authority'] === 'hub' ? 'selected' : '' ?>>Hub</option><option value="local" <?= $l['authority'] === 'local' ? 'selected' : '' ?>>OPNManager</option></select></form></td>
+            <option value="hub" <?= $l['authority'] === 'hub' ? 'selected' : '' ?>>Hub</option><option value="local" <?= $l['authority'] === 'local' ? 'selected' : '' ?>>Niyantrak</option></select></form></td>
         <td class="small"><?= $h($l['last_synced_at'] ?? '—') ?></td><td class="small"><?= $h($l['last_seen_at'] ?? '—') ?></td>
         <td><?php if (can('connect.map')): ?><form method="post"><input type="hidden" name="csrf" value="<?= $h(csrf_token()) ?>"><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="step" value="ongoing">
           <input type="hidden" name="link_id" value="<?= (int)$l['id'] ?>"><button class="btn btn-link btn-sm p-0" name="action" value="unlink" data-confirm="Remove this link? The customer is kept.">Unlink</button></form><?php endif; ?></td></tr>

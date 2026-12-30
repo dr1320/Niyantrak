@@ -169,7 +169,7 @@ if (!function_exists('emergency_durations')) {
             if ($value !== '') {
                 foreach (security_rep_protected_addresses((int)$f['id']) as $prot) {
                     if (security_net_contains($value, $prot) || security_net_contains($prot, $value)) {
-                        $errors[] = "{$value} covers {$prot}, an address OPNManager uses to reach {$f['hostname']} (the manager or the firewall itself); blocking it would cut management off";
+                        $errors[] = "{$value} covers {$prot}, an address Niyantrak uses to reach {$f['hostname']} (the manager or the firewall itself); blocking it would cut management off";
                     }
                 }
             }

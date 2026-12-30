@@ -72,7 +72,7 @@ include __DIR__ . '/inc/header.php';
 <section class="card" aria-labelledby="nm-title">
   <div class="card-header"><h2 class="section-title mb-0" id="nm-title">Blocked traffic</h2></div>
   <div class="card-body small">
-    <p class="mb-2">Agent 1.9.0 and later report what the block rules OPNManager manages have blocked: packet counts from pf, and the addresses and ports from
+    <p class="mb-2">Agent 1.9.0 and later report what the block rules Niyantrak manages have blocked: packet counts from pf, and the addresses and ports from
       the firewall log (rules with logging on). Firewalls with an older agent show <em>Not measured</em>, never zero.</p>
     <ul class="mb-0">
       <li>Where it shows: the Security overview, the dashboard (blocked today, top countries and services) and security reports.</li>

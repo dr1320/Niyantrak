@@ -270,7 +270,7 @@ $ctxOwn['content']['components'][0]['firewall_id'] = $fwRa;
 $ctxOwn['content']['components'][0]['peer_uuid'] = $raClientUuid;
 $ctxOwn['content']['components'][0]['pubkey_sha256'] = hash('sha256', (string)hm_field($raDoc, $raClientUuid, 'pubkey'));
 $pw = policy_plan(policy_base_config($fwRa)['xml'], $ctxOwn);
-T::ok(!$pw['ok'] && str_contains(implode(' ', $pw['errors']), 'created by OPNManager'), "a peer OPNManager created is refused by the planner");
+T::ok(!$pw['ok'] && str_contains(implode(' ', $pw['errors']), 'created by Niyantrak'), "a peer Niyantrak created is refused by the planner");
 $ctxBad = $ctxOwn;
 $ctxBad['content']['components'][0]['peer_uuid'] = $U1;
 $ctxBad['content']['components'][0]['pubkey_sha256'] = hash('sha256', $PUB);

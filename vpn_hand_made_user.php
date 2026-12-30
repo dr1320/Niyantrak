@@ -60,7 +60,7 @@ include __DIR__ . '/inc/header.php';
 <div class="card mb-3">
   <div class="card-header"><h2 class="section-title mb-0"><?= $h($result['username']) ?></h2></div>
   <div class="card-body">
-    <div class="alert alert-warning" role="alert"><strong>Save it now.</strong> OPNManager shows
+    <div class="alert alert-warning" role="alert"><strong>Save it now.</strong> Niyantrak shows
       <?= $result['profile'] !== '' ? 'this profile (it contains the client\'s private key)' : 'this password' ?> once and cannot show it again;
       if it is lost, remove the user on the firewall and add it again.</div>
     <?php if ($result['password'] !== ''): ?>

@@ -56,7 +56,7 @@ if (!class_exists('OpnmgrConnectorM0nitor')) {
         public function deliver(array $dest, array $delivery, array $envelope): array
         {
             if (($envelope['type'] ?? '') !== 'integration.test') {
-                return integration_result('success', ['error' => 'm0nitor does not accept events from OPNManager; not sent']);
+                return integration_result('success', ['error' => 'm0nitor does not accept events from Niyantrak; not sent']);
             }
             $r = m0nitor_health_check($dest);
             unset($r['version']);

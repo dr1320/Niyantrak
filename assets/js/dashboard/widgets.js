@@ -286,7 +286,7 @@
       on: { click: function (e) {
         e.stopPropagation();
         var ask = window.opnmgrConfirm ? window.opnmgrConfirm({ title: 'Push ' + r.profile.name + ' to ' + r.firewall + '?', confirmLabel: 'Push',
-          message: 'OPNManager gets a fresh backup, builds the plan and pushes it if it has no blocker. The firewall takes a backup first and rolls back on its own if it stops checking in.' })
+          message: 'Niyantrak gets a fresh backup, builds the plan and pushes it if it has no blocker. The firewall takes a backup first and rolls back on its own if it stops checking in.' })
           : Promise.resolve(window.confirm('Push ' + r.profile.name + ' to ' + r.firewall + '?'));
         ask.then(function (yes) {
           if (!yes) { return; }

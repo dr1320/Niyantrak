@@ -128,7 +128,7 @@ T::ok(!$p['ok'], 'a special-use domain cannot be blocked');
 if ($mgrHost !== '' && str_contains($mgrHost, '.')) {
     $parent = implode('.', array_slice(explode('.', $mgrHost), -2));
     $p = policy_plan($home, $ctx($mk(['block_domains' => [$parent]])));
-    T::ok(!$p['ok'] && str_contains(implode(' ', $p['errors']), 'would block the OPNManager server'), 'blocking the manager\'s domain is refused');
+    T::ok(!$p['ok'] && str_contains(implode(' ', $p['errors']), 'would block the Niyantrak server'), 'blocking the manager\'s domain is refused');
 }
 $p = policy_plan($home, $ctx($mk(['lists' => [], 'feeds' => [], 'block_domains' => []])));
 T::ok(!$p['ok'] && str_contains(implode(' ', $p['errors']), 'at least one'), 'an empty policy is refused');

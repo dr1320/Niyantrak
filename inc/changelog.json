@@ -1,5 +1,14 @@
 [
     {
+        "version": "3.150.0",
+        "date": "2026-12-30",
+        "type": "minor",
+        "title": "Rebrand project and application identity to Niyantrak",
+        "changes": [
+            "CHANGED: Default application brand, UI pages, customer portal, reports, notifications, documentation, and package metadata now identify the project as Niyantrak (dr1320/Niyantrak), while preserving existing firewall agent package paths, webhook headers, and configuration ownership markers for compatibility."
+        ]
+    },
+    {
         "version": "3.149.1",
         "date": "2026-12-29",
         "type": "patch",

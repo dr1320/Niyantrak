@@ -63,7 +63,7 @@ include __DIR__ . '/inc/header.php';
   <a class="btn btn-primary" href="/policy_deploy.php?id=<?= $depId ?>"><i class="fas fa-list-check" aria-hidden="true"></i>Review the plan</a>
 </div></div>
 <?php elseif ($peer && $v): ?>
-<p class="text-muted content-narrow">This peer was set up by hand on the firewall. OPNManager changes only the fields below, on this peer only; its keys and the
+<p class="text-muted content-narrow">This peer was set up by hand on the firewall. Niyantrak changes only the fields below, on this peer only; its keys and the
   instance it belongs to stay as they are<?= $peer['instances'] ? ' (' . $h(implode(', ', $peer['instances'])) . ')' : '' ?>. The edit is planned against the newest
   backup and applied only after approval.</p>
 <form method="post" action="/vpn_hand_made.php" class="card card-body vstack gap-3 content-narrow" aria-label="Edit WireGuard peer">

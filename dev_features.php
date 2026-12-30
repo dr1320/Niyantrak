@@ -61,7 +61,7 @@ $changelogEntries = getChangelogEntries(5);
             <li>
                 <strong>Permanent SSH Access</strong> <span class="feature-badge badge-production">PRODUCTION</span>
                 <span class="version-tag">v2.1.0+</span>
-                <p>Single permanent firewall rule "Allow SSH from OPNManager" instead of temporary rules. Enables instant tunnel creation (2-3 seconds vs 5-10 seconds).</p>
+                <p>Single permanent firewall rule "Allow SSH from Niyantrak" instead of temporary rules. Enables instant tunnel creation (2-3 seconds vs 5-10 seconds).</p>
             </li>
             <li>
                 <strong>Automatic Cleanup & Orphan Detection</strong> <span class="feature-badge badge-production">PRODUCTION</span>

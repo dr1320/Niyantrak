@@ -170,7 +170,7 @@ if (!function_exists('policy_wg_edit_net_parse')) {
             return $out;
         }
         if (policy_wg_is_owned($uuid, $owned)) {
-            $out['errors'][] = 'This WireGuard peer was created by OPNManager; change it from the remote-access or site-to-site section instead';
+            $out['errors'][] = 'This WireGuard peer was created by Niyantrak; change it from the remote-access or site-to-site section instead';
             return $out;
         }
         if (!hash_equals($pubkeySha256, hash('sha256', (string)policy_dom_text($node, 'pubkey')))) {

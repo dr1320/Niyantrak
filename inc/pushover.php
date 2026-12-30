@@ -52,7 +52,7 @@ if (!function_exists('pushover_payload')) {
         return [
             'token'    => $s['token'],
             'user'     => $s['user_key'],
-            'title'    => substr(sprintf('[%s] %s', strtoupper($sev), $host !== '' ? $host : 'OPNManager'), 0, 250),
+            'title'    => substr(sprintf('[%s] %s', strtoupper($sev), $host !== '' ? $host : (defined('APP_NAME') ? APP_NAME : 'Niyantrak')), 0, 250),
             'message'  => substr((string)($incident['detail'] ?: $incident['title']), 0, 1024),
             'priority' => $sev === 'critical' ? '1' : '0',
         ];

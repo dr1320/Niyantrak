@@ -436,7 +436,7 @@ if (!function_exists('connect_sync_run')) {
             $findings[] = ['id' => 'find-' . ($fwId * 10 + 2), 'category' => 'backup', 'severity' => 'high', 'title' => 'No successful configuration backup', 'status' => 'open'];
         }
         if ($controls['config_drift'] === 'drifted') {
-            $findings[] = ['id' => 'find-' . ($fwId * 10 + 3), 'category' => 'configuration', 'severity' => 'medium', 'title' => 'Configuration changed outside OPNManager', 'status' => 'open'];
+            $findings[] = ['id' => 'find-' . ($fwId * 10 + 3), 'category' => 'configuration', 'severity' => 'medium', 'title' => 'Configuration changed outside Niyantrak', 'status' => 'open'];
         }
         return ['schema' => 'opnmgr.security.posture/1', 'firewall' => connect_sync_ref($fw), 'revision' => 1, 'assessed_at' => time(),
                 'risk_score' => $exposure['risk_score'] ?? null, 'coverage_pct' => round($known / count($controls) * 100, 1), 'controls' => $controls, 'findings' => $findings];

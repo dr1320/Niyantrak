@@ -110,7 +110,7 @@ if (!function_exists('location_setting')) {
             $ver = defined('APP_VERSION') ? APP_VERSION : 'dev';
             $r = integration_http_request(LOCATION_GEOCODER_URL . '?' . http_build_query(['format' => 'jsonv2', 'limit' => 1, 'q' => $addr]), [
                 'method' => 'GET', 'timeout' => 8, 'max_bytes' => 65536,
-                'headers' => ['Accept: application/json', 'User-Agent: OPNManager/' . $ver . ' (self-hosted firewall manager; address geocoding)'],
+                'headers' => ['Accept: application/json', 'User-Agent: Niyantrak/' . $ver . ' (self-hosted firewall manager; address geocoding)'],
             ]);
             if ($r['ok']) {
                 $j = json_decode($r['body'], true);

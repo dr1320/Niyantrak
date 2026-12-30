@@ -37,7 +37,7 @@ if ($onTunnelOrigin) {
     if ($grantUser === null || !tunnel_origin_become($grantUser)) {
         http_response_code(403);
         header('Content-Type: text/plain');
-        die('Open this firewall from OPNManager again; this browser has no valid hand-over for the session.');
+        die('Open this firewall from Niyantrak again; this browser has no valid hand-over for the session.');
     }
 } else {
     requireLogin();
@@ -769,7 +769,7 @@ if ($is_html || $is_css || $is_js) {
         // For HTML pages, inject custom styling and script to intercept fetch() and XMLHttpRequest
         if ($is_html && stripos($response_body, '</head>') !== false) {
             $intercept_script = <<<SCRIPT
-<!-- OPNManager Tunnel Proxy Customizations -->
+<!-- Niyantrak Tunnel Proxy Customizations -->
 <script>
 (function() {
     const proxyUrl = '{$proxy_url}';

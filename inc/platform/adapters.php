@@ -89,7 +89,7 @@ abstract class OpnmgrBaseAdapter implements OpnmgrPlatformAdapter {
     /** Actions that behave identically on both products (FreeBSD base tools). */
     protected function commonAction(string $action, array $p): ?string {
         return match ($action) {
-            'reboot' => sprintf('/sbin/shutdown -r +%d "Reboot requested via OPNManager"', $p['delay_minutes'] ?? 1),
+            'reboot' => sprintf('/sbin/shutdown -r +%d "Reboot requested via Niyantrak"', $p['delay_minutes'] ?? 1),
             'ping' => sprintf('/sbin/ping -c %d -t 10 %s', $p['count'] ?? 4, escapeshellarg($p['target'])),
             'traceroute' => '/usr/sbin/traceroute -w 2 -q 1 -m 20 ' . escapeshellarg($p['target']),
             'dns_lookup' => sprintf('/usr/bin/drill %s %s', escapeshellarg($p['target']), escapeshellarg($p['type'] ?? 'A')),

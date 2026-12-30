@@ -303,7 +303,7 @@ include __DIR__ . '/inc/header.php';
       <?php elseif ($catalog): ?>
       <div class="row g-2">
         <?php
-        // Only applications OPNManager can actually connect to: those that share an integration profile with it
+        // Only applications Niyantrak can actually connect to: those that share an integration profile with it
         // and are allowed peers in the host kit (ClientSt0r, the hub). The rest of the MSPZero catalog is not shown here.
         $connectable = [];
         foreach ($catalog->profiles as $prof) {
@@ -314,7 +314,7 @@ include __DIR__ . '/inc/header.php';
             }
         }
         ?>
-        <?php if (!$connectable): ?><p class="small text-muted mb-0">No application in the bundled catalog has an integration with OPNManager.</p><?php endif; ?>
+        <?php if (!$connectable): ?><p class="small text-muted mb-0">No application in the bundled catalog has an integration with Niyantrak.</p><?php endif; ?>
         <?php foreach ($connectable as $app): $cs = $app['connect']['status']; ?>
         <div class="col-md-6">
           <div class="d-flex gap-2 align-items-start border rounded p-2 h-100">
@@ -330,7 +330,7 @@ include __DIR__ . '/inc/header.php';
         </div>
         <?php endforeach; ?>
       </div>
-      <div class="small text-muted mt-2">Applications with an OPNManager integration, from catalog <?= $h($catalog->version) ?> (bundled, verified). Descriptions only: nothing here grants access.</div>
+      <div class="small text-muted mt-2">Applications with a Niyantrak integration, from catalog <?= $h($catalog->version) ?> (bundled, verified). Descriptions only: nothing here grants access.</div>
       <?php endif; ?>
       <?php if ($enabled && can('connect.manage')): ?>
       <div class="collapse mt-3" id="pair-cs">
@@ -467,7 +467,7 @@ include __DIR__ . '/inc/header.php';
             <label>Health and VPN at most every <input type="number" name="sync_health_minutes" min="1" max="60" class="form-control form-control-sm d-inline-block w-auto" value="<?= (int)(($c['sync_health_seconds'] ?? 300) / 60) ?>" <?= can('connect.manage') ? '' : 'disabled' ?>> minutes unless connectivity changes</label>
             <label>Full reconciliation every <input type="number" name="sync_reconcile_hours" min="1" max="168" class="form-control form-control-sm d-inline-block w-auto" value="<?= (int)(($c['sync_reconcile_seconds'] ?? 86400) / 3600) ?>" <?= can('connect.manage') ? '' : 'disabled' ?>> hours</label>
           </div>
-          <label><input type="checkbox" name="share_hardware" value="1" <?= !empty($c['share_hardware']) ? 'checked' : '' ?> <?= can('connect.manage') ? '' : 'disabled' ?>> Include model and serial number (OPNManager does not collect these yet: sent as unknown)</label>
+          <label><input type="checkbox" name="share_hardware" value="1" <?= !empty($c['share_hardware']) ? 'checked' : '' ?> <?= can('connect.manage') ? '' : 'disabled' ?>> Include model and serial number (Niyantrak does not collect these yet: sent as unknown)</label>
           <div class="text-muted">Only customers the peer granted are synchronised. No configuration, credentials, keys or logs are ever sent. Unknown values are sent as unknown.</div>
           <?php if (can('connect.manage')): ?>
           <button class="btn btn-outline-light btn-sm mt-1" name="action" value="sync_settings">Save</button>

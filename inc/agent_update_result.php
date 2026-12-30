@@ -172,7 +172,7 @@ if (!function_exists('agent_update_settle')) {
                         result = CONCAT(COALESCE(result, ''), ?)
                   WHERE id = ? AND firewall_id = ? AND status = 'sent'"
             );
-            $upd->execute([$status, "\n\n=== OPNManager ===\n" . $note, $row['id'], $firewallId]);
+            $upd->execute([$status, "\n\n=== Niyantrak ===\n" . $note, $row['id'], $firewallId]);
             if ($upd->rowCount() === 0) {
                 continue;
             }

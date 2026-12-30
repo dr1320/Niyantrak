@@ -1,8 +1,8 @@
 {
-  "$comment": "The one authoritative OPNManager feature inventory. scripts/dev_status.php validates it and generates ROADMAP.md, docs/dev-status.json, the status SVGs and badges, and README.md's status block. Change an item in the same commit as the work that changes it, then run `php scripts/dev_status.php`. Never delete an item. Methodology: docs/DEVELOPMENT_STATUS.md.",
+  "$comment": "The one authoritative Niyantrak feature inventory. scripts/dev_status.php validates it and generates ROADMAP.md, docs/dev-status.json, the status SVGs and badges, and README.md's status block. Change an item in the same commit as the work that changes it, then run `php scripts/dev_status.php`. Never delete an item. Methodology: docs/DEVELOPMENT_STATUS.md.",
   "schema": 2,
-  "product": "OPNManager",
-  "asOf": "2026-12-12",
+  "product": "Niyantrak",
+  "asOf": "2026-12-30",
   "validationScope": "Two OPNsense 26.7 firewalls in the maintainer's own production, both running agent 1.8.2. No pfSense device, no CARP pair and no separate lab firewall has been available, so nothing that needs one of those has real validation.",
   "categories": [
     { "id": "fleet", "title": "OPNsense firewall fleet management" },
@@ -848,7 +848,7 @@
     {
       "id": "ui.branding", "category": "ui", "title": "Branding and theme presets",
       "scope": "current", "development": "complete", "testLevel": "integration", "validation": "none", "readiness": "not_ready",
-      "note": "Brand name, theme preset and logo. Since 3.84.0 an uploaded logo is decoded with GD, checked (PNG, JPEG, GIF or WebP; SVG refused; at most 2 MB and 25 megapixels), scaled to header size, re-encoded as PNG and stored in the database, then served by branding_logo.php. Before, the upload overwrote a file in the web root: it failed silently on a correctly-permissioned install, was undone by the next deploy, trusted the browser's claimed type and accepted SVG. The theme presets still collapse to light or dark (cosmetic). Tested against the real page in CI; no logo has been uploaded on the maintainer's installation since the fix.",
+      "note": "Brand name, theme preset and logo. Since 3.150.0 the default application and brand name is Niyantrak (APP_NAME and UI/portal/report/integration fallbacks). Since 3.84.0 an uploaded logo is decoded with GD, checked (PNG, JPEG, GIF or WebP; SVG refused; at most 2 MB and 25 megapixels), scaled to header size, re-encoded as PNG and stored in the database, then served by branding_logo.php. Before, the upload overwrote a file in the web root: it failed silently on a correctly-permissioned install, was undone by the next deploy, trusted the browser's claimed type and accepted SVG. The theme presets still collapse to light or dark (cosmetic). Tested against the real page in CI; no logo has been uploaded on the maintainer's installation since the fix.",
       "implementation": ["branding.php", "inc/branding.php", "branding_logo.php", "inc/header.php"],
       "tests": ["tests/branding_logo_test.php"]
     },

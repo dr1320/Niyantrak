@@ -98,7 +98,7 @@ if (!function_exists('policy_hmu_ipsec_servers')) {
         foreach (policy_dom_children(policy_dom_child($root, 'ipsec') ?? $root, 'phase1') as $p1) {
             if (policy_dom_child($p1, 'mobile') !== null) {
                 $out[] = ['ref' => 'ikeid:' . policy_dom_text($p1, 'ikeid'), 'name' => (string)policy_dom_text($p1, 'descr') ?: 'IPsec (legacy) mobile',
-                          'ok' => false, 'reason' => 'A legacy (phase 1) mobile setup: OPNManager adds users to Swanctl connections only.',
+                          'ok' => false, 'reason' => 'A legacy (phase 1) mobile setup: Niyantrak adds users to Swanctl connections only.',
                           'local_id' => '', 'ca_pem' => '', 'enabled' => policy_dom_child($p1, 'disabled') === null, 'fingerprint' => ''];
             }
         }
@@ -149,7 +149,7 @@ if (!function_exists('policy_hmu_ipsec_servers')) {
             } elseif ($authmode && !$s['local_user']) {
                 $s['reason'] = 'Its users sign in through ' . implode(', ', $authmode) . ': add them there.';
             } elseif ($needsCert && ($ca['crt'] === '' || $ca['prv'] === '')) {
-                $s['reason'] = 'Its certificate authority has no private key on the firewall, so OPNManager cannot sign a client certificate.';
+                $s['reason'] = 'Its certificate authority has no private key on the firewall, so Niyantrak cannot sign a client certificate.';
             } elseif (!$needsCert && !$s['local_user']) {
                 $s['reason'] = 'It neither requires a client certificate nor signs users in, so there is nothing to add.';
             } elseif ($t('tls_key') !== '' && $tls['key'] === '') {
@@ -161,7 +161,7 @@ if (!function_exists('policy_hmu_ipsec_servers')) {
         }
         foreach (policy_dom_children(policy_dom_child($root, 'openvpn') ?? $root, 'openvpn-server') as $l) {
             $out[] = ['ref' => 'openvpn-server:' . policy_dom_text($l, 'vpnid'), 'vpnid' => (string)policy_dom_text($l, 'vpnid'), 'name' => (string)policy_dom_text($l, 'description') ?: 'OpenVPN (legacy) server',
-                      'ok' => false, 'reason' => 'A legacy OpenVPN server: OPNManager adds users to OpenVPN instances only.', 'needs_cert' => false,
+                      'ok' => false, 'reason' => 'A legacy OpenVPN server: Niyantrak adds users to OpenVPN instances only.', 'needs_cert' => false,
                       'local_user' => false, 'enabled' => policy_dom_child($l, 'disable') === null, 'fingerprint' => ''];
         }
         return $out;

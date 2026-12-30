@@ -1,14 +1,14 @@
 <div align="center">
 
-# OPNManager
+# Niyantrak
 
 **Self-hosted OPNsense fleet management for MSPs and IT teams.**
 
-[![CI](https://github.com/agit8or1/OPNMGR/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/agit8or1/OPNMGR/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/agit8or1/OPNMGR/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/agit8or1/OPNMGR/actions/workflows/codeql.yml)
-[![Development status check](https://github.com/agit8or1/OPNMGR/actions/workflows/dev-status.yml/badge.svg?branch=main)](https://github.com/agit8or1/OPNMGR/actions/workflows/dev-status.yml)
-[![License](https://img.shields.io/github/license/agit8or1/OPNMGR)](LICENSE)
-[![v3.149.1](https://img.shields.io/badge/version-3.149.1-blue)](CHANGELOG.md)
+[![CI](https://github.com/dr1320/Niyantrak/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dr1320/Niyantrak/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/dr1320/Niyantrak/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/dr1320/Niyantrak/actions/workflows/codeql.yml)
+[![Development status check](https://github.com/dr1320/Niyantrak/actions/workflows/dev-status.yml/badge.svg?branch=main)](https://github.com/dr1320/Niyantrak/actions/workflows/dev-status.yml)
+[![License](https://img.shields.io/github/license/dr1320/Niyantrak)](LICENSE)
+[![v3.150.0](https://img.shields.io/badge/version-3.150.0-blue)](CHANGELOG.md)
 [![Development](docs/dev-status-badge.svg)](ROADMAP.md)
 [![Testing and validation](docs/dev-status-testing-badge.svg)](ROADMAP.md#the-three-indicators)
 [![Production readiness](docs/dev-status-readiness-badge.svg)](ROADMAP.md#the-three-indicators)
@@ -24,7 +24,7 @@
 
 </div>
 
-OPNManager runs on your own server and gives your staff one place to watch, back up
+Niyantrak runs on your own server and gives your staff one place to watch, back up
 and update every OPNsense firewall you look after, grouped by customer and site.
 Customers and sites are organisational groupings inside your installation — they are
 not tenant logins, and nobody outside your own team signs in.
@@ -92,7 +92,7 @@ on every save. Nothing is ever restored automatically.
   each alias and rule it adds, changes or removes, plus the safety checks. Nothing changes until
   someone presses Push plan (optionally a second person). A push takes a backup first, verifies
   the result and must be confirmed. If it is not confirmed in time, the firewall restores its
-  previous configuration by itself. Every profile starts with rules that keep OPNManager's own
+  previous configuration by itself. Every profile starts with rules that keep Niyantrak's own
   connection to the firewall open.
 - **Exposure and vulnerabilities.** An explainable 0–100 exposure score for every firewall: what
   it exposes to the internet, which protections are missing, and the fix for each point.
@@ -115,7 +115,7 @@ health display continue.
 
 ## Watch the walkthrough
 
-[![Play the OPNManager walkthrough — fleet dashboard, incident triage, configuration diff, ringed update rollout and the customer and site model, in both light and dark themes](docs/images/github/walkthrough-poster.png)](https://github.com/agit8or1/OPNMGR/releases/download/v3.25.0/opnmanager-walkthrough-1080p.mp4)
+[![Play the Niyantrak walkthrough — fleet dashboard, incident triage, configuration diff, ringed update rollout and the customer and site model, in both light and dark themes](docs/images/github/walkthrough-poster.png)](https://github.com/agit8or1/OPNMGR/releases/download/v3.25.0/opnmanager-walkthrough-1080p.mp4)
 
 A recorded tour of the running application — the fleet dashboard, finding a
 connectivity problem, reviewing what changed against an approved baseline, planning a
@@ -190,7 +190,7 @@ findings that remain are named as preferences rather than problems.
 
 ### See what each firewall exposes, and how to fix it
 
-Every firewall gets a 0–100 risk score from its own configuration and OPNManager's records — no
+Every firewall gets a 0–100 risk score from its own configuration and Niyantrak's records — no
 scanning. Each point names the evidence, the fix and how much it would improve the score; checks
 that cannot be made count as risk, not as safe.
 
@@ -206,7 +206,7 @@ needs and which platforms it works on, and can be made mandatory.
 ### View the plan, then push it, with a rollback that needs nobody
 
 The plan lists every alias and rule the profile adds, starting with the rules that keep
-OPNManager's connection open. Push plan takes a backup, applies, verifies and waits for
+Niyantrak's connection open. Push plan takes a backup, applies, verifies and waits for
 confirmation; the firewall rolls itself back if that does not come in time.
 
 [![Push being confirmed in dark theme: progress steps approved, backup taken, change applied and verified completed, confirmed pending, with the time by which the firewall rolls back on its own, above the plan's aliases and block rules](docs/images/github/push-plan-dark.png)](docs/images/github/push-plan-dark.png)
@@ -217,7 +217,7 @@ confirmation; the firewall rolls itself back if that does not come in time.
 
 ### Remote access without hand-editing VPN configuration
 
-WireGuard and OpenVPN remote access per firewall: OPNManager creates the server, the rules and each
+WireGuard and OpenVPN remote access per firewall: Niyantrak creates the server, the rules and each
 person's profile, and every change goes through approval with automatic rollback. Revoke, reissue
 and expiry are one click; each tunnel can raise an incident when it goes down.
 
@@ -251,7 +251,7 @@ sudoers rules and cron jobs from `deploy/`, an nginx site with TLS, the first ad
 signed agent package.
 
 ```bash
-git clone https://github.com/agit8or1/OPNMGR.git && cd OPNMGR
+git clone https://github.com/dr1320/Niyantrak.git && cd Niyantrak
 composer install --no-dev                          # or add --composer below
 sudo scripts/install.sh --dry-run --hostname opnmgr.example.com   # see the plan; changes nothing
 sudo scripts/install.sh --hostname opnmgr.example.com
@@ -279,7 +279,7 @@ fresh server: read the `--dry-run` plan first. The manual steps below remain the
 
 ```bash
 cd /var/www
-git clone https://github.com/agit8or1/OPNMGR.git opnsense
+git clone https://github.com/dr1320/Niyantrak.git opnsense
 cd /var/www/opnsense
 
 composer install --no-dev
@@ -447,7 +447,7 @@ It never edits `config.xml`, installs packages or touches firewall rules. There 
 step: the agent enrolls itself with the key on its first run.
 
 **Verify it checked in.** On the firewall, `/usr/local/etc/rc.d/opnmgr_agent.sh status`
-and `tail /var/log/opnmgr_agent.log` (look for `Enrolled with manager`). In OPNManager the
+and `tail /var/log/opnmgr_agent.log` (look for `Enrolled with manager`). In Niyantrak the
 firewall leaves *pending* within about two minutes and its Capabilities page shows
 pfSense CE or Plus.
 
@@ -464,7 +464,7 @@ fetch -o - https://<your-opnmgr-server>/downloads/pfsense/install_opnmgr_agent_p
 
 It stops the agent and removes its files, rc.d script, configuration, identity,
 credentials, state and logs; `config.xml` is left untouched. Then delete or archive the
-firewall in OPNManager.
+firewall in Niyantrak.
 
 ---
 
@@ -472,13 +472,13 @@ firewall in OPNManager.
 
 | | Version | Notes |
 |---|---|---|
-| Application | 3.149.1 | Install from `main`. |
+| Application | 3.150.0 | Install from `main`. |
 | Agent | v1.9.9 | Newest published OPNsense package (held behind the rollout gate). Built and signed by the release workflow; stage it with `scripts/stage_agent_package.php`. |
 | pfSense agent | v1.0.8 | Built from `agent/pfsense/` with `scripts/build_pfsense_agent_package.sh`; stage it with `scripts/stage_agent_package.php --platform pfsense`. Runs on a pfSense CE 2.9.2 lab firewall. |
 | Minimum supported agent | 1.3.0 | Not enforced at check-in: older agents still report in, but lose health score and version-gated features. |
 | Database schema | 1.4.0 | `database/schema.sql`, regenerated by `scripts/generate_schema.sh`. |
 
-CI enforces these against `VERSION` and the published artifact — application 3.149.1,
+CI enforces these against `VERSION` and the published artifact — application 3.150.0,
 **Agent**: v1.9.9 — so no reference in the tree can drift out of step.
 
 Feature availability depends on the agent version a firewall is actually running:
@@ -585,7 +585,7 @@ history. Tagging was also intermittent before 3.22. The version on `main` is the
 
 ## Security & Code Quality
 
-Security, reliability and code quality are ongoing priorities throughout OPNManager's development. It manages
+Security, reliability and code quality are ongoing priorities throughout Niyantrak's development. It manages
 firewalls, so every change is checked by several layers of automated testing, code analysis and security review
 before it reaches the main branch, and the whole project is checked again every week.
 
@@ -611,16 +611,16 @@ Our development practices include:
   dependencies, application security and development practices.
 - **Responsible vulnerability management.** Reported concerns are investigated and prioritised by severity,
   exposure and potential impact, and fixed issues are disclosed through
-  [security advisories](https://github.com/agit8or1/OPNMGR/security/advisories).
+  [security advisories](https://github.com/dr1320/Niyantrak/security/advisories).
 
 We believe in transparency, continuous improvement and responsible vulnerability disclosure. No software can be
 guaranteed free of vulnerabilities, but we are committed to continually improving the security, reliability and
-quality of OPNManager.
+quality of Niyantrak.
 
 If you discover a potential security concern, please follow our [Security Policy](SECURITY.md) to
-[report it privately](https://github.com/agit8or1/OPNMGR/security/advisories/new).
+[report it privately](https://github.com/dr1320/Niyantrak/security/advisories/new).
 
-More: [automated checks](https://github.com/agit8or1/OPNMGR/actions) ·
+More: [automated checks](https://github.com/dr1320/Niyantrak/actions) ·
 [engineering standards](docs/ENGINEERING_STANDARDS.md) · [testing](docs/TESTING.md) ·
 [contributing](CONTRIBUTING.md) · [release checklist](docs/RELEASE_CHECKLIST.md)
 
@@ -660,7 +660,7 @@ vulnerabilities through the process described there rather than in a public issu
 ## Contributing
 
 Issues and pull requests are welcome — there are
-[templates](https://github.com/agit8or1/OPNMGR/issues/new/choose) for bugs, features
+[templates](https://github.com/dr1320/Niyantrak/issues/new/choose) for bugs, features
 and questions; [CONTRIBUTING.md](CONTRIBUTING.md) explains what a change must pass. CI lints
 every PHP and shell file, validates Composer dependencies, runs the security regression suite,
 and enforces that `VERSION` and every version reference derived from it agree.
@@ -672,19 +672,19 @@ the regenerated files with the change. CI fails otherwise. The rules are in
 
 ## Support
 
-- [Issues](https://github.com/agit8or1/OPNMGR/issues) for bugs and questions
+- [Issues](https://github.com/dr1320/Niyantrak/issues) for bugs and questions
 - **Managed hosting and paid support are available** — see
   [mspreboot.com](https://mspreboot.com) or
   [get in touch](https://mspreboot.com/contact)
 
-OPNManager itself stays free, MIT-licensed and self-hosted. Nothing in the project
+Niyantrak itself stays free, MIT-licensed and self-hosted. Nothing in the project
 requires an engagement, and everything documented here works without one.
 
 ---
 
 ## MSP Zero ecosystem
 
-OPNManager is one of six free, self-hosted tools built from 24 years of MSP operations.
+Niyantrak (formerly OPNManager) is one of six free, self-hosted tools built from 24 years of MSP operations.
 Each tool runs independently. Integrations are optional.
 Visit [MSP Zero](https://mspzero.com/) for project status and installation guides.
 
@@ -692,14 +692,14 @@ Visit [MSP Zero](https://mspzero.com/) for project status and installation guide
 |---|---|
 | [ClientSt0r](https://github.com/agit8or1/clientst0r) | MSP operations, PSA, service desk and customer documentation |
 | [Rem0te](https://github.com/agit8or1/rem0te) | Self-hosted RMM and remote support |
-| [OPNMGR](https://github.com/agit8or1/OPNMGR) | OPNsense firewall fleet management |
+| [Niyantrak](https://github.com/dr1320/Niyantrak) | OPNsense firewall fleet management |
 | [Depl0y](https://github.com/agit8or1/Depl0y) | Proxmox infrastructure and hardware management |
 | [St0r](https://github.com/agit8or1/St0r) | UrBackup administration and recovery verification |
 | [m0nitor](https://github.com/agit8or1/m0nitor) | Network traffic visibility and security monitoring |
 
 Directory: [Open Source Alternative](https://opensourcealternative.dev/).
 
-For optional managed hosting, commercial support or MSP consulting, see [MSP Reboot](https://mspreboot.com). None of those services is required to use OPNManager; it remains free, self-hosted and MIT licensed.
+For optional managed hosting, commercial support or MSP consulting, see [MSP Reboot](https://mspreboot.com). None of those services is required to use Niyantrak; it remains free, self-hosted and MIT licensed.
 
 ## License
 
@@ -707,12 +707,12 @@ MIT — see [LICENSE](LICENSE).
 
 ---
 
-<sub>OPNManager is an independent project. It is not affiliated with, endorsed by, or
+<sub>Niyantrak is an independent project. It is not affiliated with, endorsed by, or
 sponsored by Deciso B.V. or the OPNsense project. "OPNsense" is a registered trademark
 of Deciso B.V.</sub>
 
 ## Security assurance
 
-[![Security checks](https://github.com/agit8or1/OPNMGR/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/agit8or1/OPNMGR/actions/workflows/ci.yml) [![Source security evidence](https://github.com/agit8or1/OPNMGR/actions/workflows/msz-source-evidence.yml/badge.svg?branch=main)](https://github.com/agit8or1/OPNMGR/actions/workflows/msz-source-evidence.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/agit8or1/OPNMGR/badge)](https://scorecard.dev/viewer/?uri=github.com/agit8or1/OPNMGR)
+[![Security checks](https://github.com/dr1320/Niyantrak/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dr1320/Niyantrak/actions/workflows/ci.yml) [![Source security evidence](https://github.com/dr1320/Niyantrak/actions/workflows/msz-source-evidence.yml/badge.svg?branch=main)](https://github.com/dr1320/Niyantrak/actions/workflows/msz-source-evidence.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dr1320/Niyantrak/badge)](https://scorecard.dev/viewer/?uri=github.com/dr1320/Niyantrak)
 
-See the [secure development standard](SECURITY-ASSURANCE.md), [vulnerability disclosure policy](SECURITY.md), and [CI evidence](https://github.com/agit8or1/OPNMGR/actions). Workflow badges report actual runs, not a guarantee of security or certification. Source SBOMs and attestations apply to their identified source snapshot, not separate release binaries.
+See the [secure development standard](SECURITY-ASSURANCE.md), [vulnerability disclosure policy](SECURITY.md), and [CI evidence](https://github.com/dr1320/Niyantrak/actions). Workflow badges report actual runs, not a guarantee of security or certification. Source SBOMs and attestations apply to their identified source snapshot, not separate release binaries.

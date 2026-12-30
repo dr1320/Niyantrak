@@ -1,5 +1,5 @@
 {
-  "name": "opnmanager-dev-tools",
+  "name": "niyantrak-dev-tools",
   "private": true,
   "description": "Development tools only (UI checks, screenshots, linting). The application has no runtime npm dependency; node_modules is not deployed.",
   "engines": {

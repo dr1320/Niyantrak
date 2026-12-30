@@ -57,7 +57,7 @@ $customer_names = db()->query('SELECT name FROM customers ORDER BY name')->fetch
                             <?php if (!$enrol_fw): ?>
                             <div class="alert alert-warning mb-0" role="alert">That firewall does not exist.</div>
                             <?php else: ?>
-                            <p class="mb-2">This firewall already exists in OPNManager. Issue a fresh single-use enrollment key, then run the command for its platform on the firewall.</p>
+                            <p class="mb-2">This firewall already exists in Niyantrak. Issue a fresh single-use enrollment key, then run the command for its platform on the firewall.</p>
                             <button type="button" class="btn btn-primary" id="enrolExistingBtn"
                                     data-firewall-id="<?php echo (int)$enrol_fw['id']; ?>" data-hostname="<?php echo $h((string)$enrol_fw['hostname']); ?>">
                                 <i class="fas fa-key me-1" aria-hidden="true"></i>Generate enrollment key
@@ -69,7 +69,7 @@ $customer_names = db()->query('SELECT name FROM customers ORDER BY name')->fetch
 
                     <div class="card card mb-4">
                         <div class="card-header">
-                            <h2 class="h5 mb-0"><i class="fas fa-key me-2"></i>Enroll with the OPNManager Agent (Recommended)</h2>
+                            <h2 class="h5 mb-0"><i class="fas fa-key me-2"></i>Enroll with the Niyantrak Agent (Recommended)</h2>
                         </div>
                         <div class="card-body">
                             <p>Create the firewall here, then choose its platform and run the one command shown, as root, on the firewall.
@@ -154,7 +154,7 @@ $customer_names = db()->query('SELECT name FROM customers ORDER BY name')->fetch
                                     <?php else: ?>
                                     <?php echo agent_install_unavailable_html($pfsense_install); ?>
                                     <?php endif; ?>
-                                    <p class="small text-muted mb-0 mt-1">The firewall is read-only in OPNManager until its agent has reported the platform, and writes run only on
+                                    <p class="small text-muted mb-0 mt-1">The firewall is read-only in Niyantrak until its agent has reported the platform, and writes run only on
                                         designated lab firewalls.</p>
                                 </div>
                                 <?php endforeach; ?>
@@ -198,7 +198,7 @@ $customer_names = db()->query('SELECT name FROM customers ORDER BY name')->fetch
                                         a watchdog in root's crontab, and then runs the plugin's Quick Enrollment with the key, which saves the plugin's settings and starts
                                         the agent. Without a key it stops after installing; paste the key into Quick Enrollment yourself.</p>
                                     <h3 class="h6">Check it checked in</h3>
-                                    <p>On the firewall: <code>service opnmanager_agent status</code> and <code>tail /var/log/opnmanager_agent.log</code>. In OPNManager the
+                                    <p>On the firewall: <code>service opnmanager_agent status</code> and <code>tail /var/log/opnmanager_agent.log</code>. In Niyantrak the
                                         firewall leaves <em>pending</em> on <a href="/firewalls.php">Firewalls</a> within about two minutes, and its page shows the last check-in.</p>
                                     <h3 class="h6">Troubleshooting</h3>
                                     <ul>
@@ -211,7 +211,7 @@ $customer_names = db()->query('SELECT name FROM customers ORDER BY name')->fetch
                                         <li><strong>Logs</strong>: <code>/var/log/opnmanager_agent.log</code> (agent), <code>/var/log/opnmanager_enrollment.log</code> (enrollment).</li>
                                     </ul>
                                     <h3 class="h6">Upgrade</h3>
-                                    <p>Agent updates are offered from OPNManager (they are held until promoted). To reinstall by hand, use <strong>Reinstall at the console</strong> on the
+                                    <p>Agent updates are offered from Niyantrak (they are held until promoted). To reinstall by hand, use <strong>Reinstall at the console</strong> on the
                                         firewall's page: it keeps the firewall's identity, credentials and settings.</p>
                                     <h3 class="h6">Uninstall</h3>
                                     <pre class="p-2 border rounded" tabindex="0" role="region" aria-label="OPNsense uninstall commands">fetch -o /tmp/uninstall_opnmanager_agent.sh <?php echo $h($base_shown); ?>/downloads/plugins/uninstall_opnmanager_agent.sh
@@ -243,7 +243,7 @@ sh /tmp/uninstall_opnmanager_agent.sh --yes</pre>
                                         itself with the key on its first run.</p>
                                     <h3 class="h6">Check it checked in</h3>
                                     <p>On the firewall: <code>/usr/local/etc/rc.d/opnmgr_agent.sh status</code> and <code>tail /var/log/opnmgr_agent.log</code> (look for
-                                        <em>Enrolled with manager</em>). In OPNManager the firewall leaves <em>pending</em> on <a href="/firewalls.php">Firewalls</a> within about two minutes.</p>
+                                        <em>Enrolled with manager</em>). In Niyantrak the firewall leaves <em>pending</em> on <a href="/firewalls.php">Firewalls</a> within about two minutes.</p>
                                     <h3 class="h6">Troubleshooting</h3>
                                     <ul>
                                         <li><strong>Certificate not trusted</strong>: give the manager a certificate from a public CA, or import its CA on the firewall. Do not turn verification off.</li>

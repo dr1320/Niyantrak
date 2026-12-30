@@ -86,7 +86,7 @@ $firewalls = $stmt->fetchAll();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manual Agent Reset - OPNManager</title>
+    <title>Manual Agent Reset - Niyantrak</title>
     <?php require __DIR__ . '/../inc/head_assets.php'; ?>
     <link rel="stylesheet" href="/assets/css/pages/reset_agent.css?v=<?= rawurlencode(APP_VERSION) ?>">
 </head>

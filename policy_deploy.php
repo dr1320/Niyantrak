@@ -227,7 +227,7 @@ $pdHeaderOpen = fn(): string => '<div class="page-header"><h1>';
             <button class="btn btn-sm btn-warning" type="button" disabled title="<?php echo $h($tp['message']); ?>"><i class="fas fa-user-check me-1"></i>Needs another person to push</button>
             <?php elseif ($dep['status'] === 'planned' && empty($dep['push_when_ready_user_id']) && can('template.apply') && can('template.approve') && $tp['allowed']
                           && (array_filter($pdWaiting) || count($approvable) < count(array_filter($dep['targets'], fn($t) => $t['status'] !== 'skipped')))): ?>
-            <form method="post" data-confirm="Push this plan as soon as it is ready? OPNManager waits for the fresh backup, rebuilds the plan and pushes it if it has no blocker. Each firewall takes a backup first and rolls back on its own if it stops checking in." data-confirm-label="Push when ready">
+            <form method="post" data-confirm="Push this plan as soon as it is ready? Niyantrak waits for the fresh backup, rebuilds the plan and pushes it if it has no blocker. Each firewall takes a backup first and rolls back on its own if it stops checking in." data-confirm-label="Push when ready">
                 <input type="hidden" name="csrf" value="<?php echo $h(csrf_token()); ?>"><input type="hidden" name="action" value="push_when_ready">
                 <button class="btn btn-sm btn-danger"><i class="fas fa-paper-plane me-1" aria-hidden="true"></i>Push when ready</button></form>
             <?php elseif ($pdCanPush): ?>
@@ -337,17 +337,17 @@ $pdHeaderOpen = fn(): string => '<div class="page-header"><h1>';
                         <input class="form-control form-control-sm w-auto" id="<?php echo htmlspecialchars($mvId, ENT_QUOTES, 'UTF-8'); ?>" name="value" size="40" placeholder="<?php echo str_starts_with($mv['type'], 'list:') ? '203.0.113.10, 198.51.100.0/24' : ''; ?>">
                         <?php if (!empty($pdFw['customer_id'])): ?><select class="form-select form-select-sm w-auto" name="scope" aria-label="Save for"><option value="firewall">for this firewall</option><option value="customer">for its customer</option></select><?php endif; ?>
                         <button class="btn btn-sm btn-primary">Save and rebuild the plan</button>
-                        <?php if ($mv['name'] === 'management_sources'): ?><button class="btn btn-sm btn-outline-secondary" name="only_manager" value="1" title="Allow no one else from the internet; OPNManager keeps its access">Only OPNManager</button><?php endif; ?>
+                        <?php if ($mv['name'] === 'management_sources'): ?><button class="btn btn-sm btn-outline-secondary" name="only_manager" value="1" title="Allow no one else from the internet; Niyantrak keeps its access">Only Niyantrak</button><?php endif; ?>
                     </div></form>
             <?php endforeach; ?></div>
             <?php endif; ?>
             <?php if (array_filter($blockers, fn($b) => str_starts_with($b, 'Preview only:')) && in_array($t['status'], ['blocked', 'planned', 'stale'], true)): ?>
             <div class="alert alert-info small">
-                <strong>OPNManager is not yet allowed to change <?php echo $h($t['hostname']); ?>.</strong>
+                <strong>Niyantrak is not yet allowed to change <?php echo $h($t['hostname']); ?>.</strong>
                 Its change process (fresh backup, apply, read-back check, and automatic rollback if the firewall stops checking in) has not been
                 validated on a real firewall yet, so plans for a firewall stay preview-only until an administrator allows changes on it.
                 <?php if (can('settings.manage')): ?>
-                <form method="post" class="mt-2" data-confirm="Allow OPNManager to apply approved changes to <?php echo $h($t['hostname']); ?>? Each change still needs approval, takes a backup first and rolls back automatically if the firewall stops checking in. You can withdraw this under Firewall > Capabilities." data-confirm-label="Allow changes">
+                <form method="post" class="mt-2" data-confirm="Allow Niyantrak to apply approved changes to <?php echo $h($t['hostname']); ?>? Each change still needs approval, takes a backup first and rolls back automatically if the firewall stops checking in. You can withdraw this under Firewall > Capabilities." data-confirm-label="Allow changes">
                     <input type="hidden" name="csrf" value="<?php echo $h(csrf_token()); ?>"><input type="hidden" name="action" value="allow_live">
                     <input type="hidden" name="target_id" value="<?php echo (int)$t['id']; ?>">
                     <button class="btn btn-sm btn-primary"><i class="fas fa-unlock me-1" aria-hidden="true"></i>Allow changes on this firewall</button>

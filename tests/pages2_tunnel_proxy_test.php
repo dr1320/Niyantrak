@@ -183,7 +183,7 @@ T::ok(str_contains($b, "action=\"/tunnel_proxy.php?session={$sid}&path=login\"")
 T::ok(str_contains($b, 'href="https://example.com/x"') && str_contains($b, 'href="#top"'), 'external links and anchors are left alone');
 T::ok(str_contains($b, "location.href=\"") && str_contains($b, "session={$sid}&path=/ui/next"), 'location.href assignments are rewritten');
 T::ok(str_contains($b, "import('") && str_contains($b, "session={$sid}&path=ui/js/mod.js"), 'dynamic imports are rewritten');
-T::ok(str_contains($b, 'OPNManager Tunnel Proxy Customizations') && strpos($b, 'OPNManager Tunnel Proxy Customizations') < strpos($b, '</head>'),
+T::ok(str_contains($b, 'Niyantrak Tunnel Proxy Customizations') && strpos($b, 'Niyantrak Tunnel Proxy Customizations') < strpos($b, '</head>'),
       'the request interceptor is injected into the head');
 T::ok(is_file($jar), 'the firewall session cookie is kept in a per-session jar');
 T::ok(str_contains((string)@file_get_contents($jar), "PHPSESSID\tfwsess42") && str_contains((string)@file_get_contents($jar), "lang\ten"), 'with every cookie the firewall set');

@@ -179,7 +179,7 @@ if (!function_exists('dashboard_widget_registry')) {
 
             // --- system ----------------------------------------------------------------------------------------------
             'server_health' => $w(['name' => 'Management server', 'category' => 'system', 'icon' => 'server', 'cap' => 'settings.manage', 'filterable' => false,
-                'description' => 'Load, disk space, database and PHP on the OPNManager server.', 'w' => 4, 'h' => 3, 'renderer' => 'kv']),
+                'description' => 'Load, disk space, database and PHP on the Niyantrak server.', 'w' => 4, 'h' => 3, 'renderer' => 'kv']),
             'agent_versions' => $w(['name' => 'Agent versions', 'category' => 'system', 'icon' => 'code-branch',
                 'description' => 'How many firewalls run each agent version.', 'w' => 4, 'h' => 3, 'renderer' => 'bars']),
             'agent_connectivity' => $w(['name' => 'Agent connectivity', 'category' => 'system', 'icon' => 'plug',

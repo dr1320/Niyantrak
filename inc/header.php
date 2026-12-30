@@ -28,7 +28,7 @@ if ($opnmgr_csp_report !== null) {
 require_once __DIR__ . '/auth.php';
 
 // Load settings from DB
-$brandNameOverride = 'OPNManager';
+$brandNameOverride = defined('APP_NAME') ? APP_NAME : 'Niyantrak';
 $logoOverride = '';
 $themeOverride = 'dark';
 

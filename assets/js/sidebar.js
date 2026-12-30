@@ -1,5 +1,5 @@
 /**
- * OPNManager navigation shell (3.91.0, MSPZero design system).
+ * Niyantrak navigation shell (3.91.0, MSPZero design system).
  *
  *  >= 1280px  sidebar 232px, collapsible to a 60px rail; the choice persists (localStorage "opnmgr-sidebar").
  *  768-1279   60px rail by default (an explicit "expanded" choice is honoured).

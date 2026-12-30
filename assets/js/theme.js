@@ -1,5 +1,5 @@
 /**
- * OPNManager theme and density (3.91.0, MSPZero design system).
+ * Niyantrak theme and density (3.91.0, MSPZero design system).
  *
  * Choices: light, dark, system (default; follows the OS and its changes). Stored in localStorage "opnmgr-theme";
  * older stored values "dark" / "light" stay valid. The initial state is applied before the first paint by the

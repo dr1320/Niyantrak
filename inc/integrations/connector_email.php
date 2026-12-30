@@ -81,9 +81,9 @@ class OpnmgrConnectorEmail implements OpnmgrIntegrationConnector {
         }
         $link = $envelope['links']['manager'] ?? '';
         $html = '<h3>' . htmlspecialchars($title) . '</h3>'
-              . (!empty($envelope['test']) ? '<p><em>This is a test message sent by an operator from OPNManager.</em></p>' : '')
+              . (!empty($envelope['test']) ? '<p><em>This is a test message sent by an operator from Niyantrak.</em></p>' : '')
               . '<table cellpadding="4">' . $rows . '</table>'
-              . ($link !== '' ? '<p><a href="' . htmlspecialchars($link) . '">Open in OPNManager</a></p>' : '');
+              . ($link !== '' ? '<p><a href="' . htmlspecialchars($link) . '">Open in Niyantrak</a></p>' : '');
         $text = $title . "\n" . ($link !== '' ? $link : '');
 
         $sender = $GLOBALS['OPNMGR_INTEGRATION_EMAIL_SENDER'] ?? null;
