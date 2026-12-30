@@ -96,7 +96,7 @@ $stateCell = function (array $r): string {
 };
 
 // Rule editor links (policy.rules_editor): OPNsense and pfSense (3.140.0), for users who may plan deployments.
-$canEdit = $full['ok'] && in_array($full['platform'], ['opnsense', 'pfsense'], true) && can('template.manage');
+$canEdit = $full['ok'] && in_array($full['platform'], ['opnsense', 'pfsense', 'durgfw'], true) && can('template.manage');
 $editRef = fn(array $r): string => $r['section'] === 'legacy' && ctype_digit($r['id']) ? 'tracker:' . $r['id'] : $r['id'];
 
 $filterCount = $full['ok'] ? count($full['filter']) : 0;
@@ -129,7 +129,7 @@ include __DIR__ . '/inc/header.php';
 <div class="alert alert-info" role="note" id="rv-source">
   <i class="fas fa-clock-rotate-left me-1" aria-hidden="true"></i>
   From configuration backup #<?= (int)$full['backup']['id'] ?> taken <strong><?= $h($full['backup_at']) ?></strong>
-  (<?= $h($full['platform'] === 'pfsense' ? 'pfSense' : 'OPNsense') ?>). This reflects the last backup, not the live state of the firewall:
+  (<?= $h(platform_adapter($full['platform'])->label()) ?>). This reflects the last backup, not the live state of the firewall:
   changes made since then are not shown.
   <?php if ($canEdit): ?>Filter rule changes are planned against this backup and reach the firewall only after approval, through the policy deployment page.<?php endif; ?>
 </div>

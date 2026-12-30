@@ -99,7 +99,7 @@ try {
     // and the UI had nothing to show. The update worked; there was simply no
     // evidence of it, which is indistinguishable from failure.
     $pfw = platform_firewall((int)$firewall_id);
-    $os_label = $pfw && platform_adapter($pfw)->family() === 'pfsense' ? 'pfSense' : 'OPNsense';
+    $os_label = $pfw ? platform_adapter($pfw)->label() : 'OPNsense';
     $built = build_structured_command('install_updates', [], $pfw);
     if (!$built['ok']) {
         echo json_encode(['success' => false, 'message' => $built['error']]);

@@ -154,7 +154,7 @@ if (!function_exists('validate_backup_upload')) {
             return ['ok' => false, 'reason' => 'no XML root element found', 'root' => null];
         }
 
-        $accepted = $expectedRoot === null ? ['opnsense', 'pfsense'] : [$expectedRoot];
+        $accepted = $expectedRoot === null ? ['opnsense', 'pfsense', 'durgfw'] : [$expectedRoot];
         if (!in_array(strtolower($rootName), $accepted, true)) {
             return [
                 'ok'     => false,

@@ -93,7 +93,11 @@ if (!function_exists('fd_overview_data')) {
 
     function fd_tile_platform(array $firewall): string
     {
-        $platform = ($firewall['platform_family'] ?? '') === 'pfsense' ? 'pfSense' : 'OPNsense';
+        $platform = match ($firewall['platform_family'] ?? '') {
+            'pfsense' => 'pfSense',
+            'durgfw'  => 'DURG-FW',
+            default   => 'OPNsense',
+        };
         $ver = (string)(($firewall['opnsense_version'] ?? '') ?: (($firewall['platform_os_version'] ?? '') ?: ($firewall['version'] ?? '')));
         $upd = (int)($firewall['updates_available'] ?? 0) === 1;
         $checked = !empty($firewall['last_update_check']) ? strtotime((string)$firewall['last_update_check']) : false;

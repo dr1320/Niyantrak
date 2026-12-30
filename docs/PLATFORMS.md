@@ -1,16 +1,18 @@
-# Mixed fleets: OPNsense, pfSense CE, pfSense Plus
+# Mixed fleets: OPNsense, DURG-FW, pfSense CE, pfSense Plus
 
 Since 3.79.0 Niyantrak manages OPNsense and pfSense (Community Edition and
-Plus) side by side. This page is the reference for what that means in
+Plus) side by side, and since 3.151.0 also recognizes **DURG-FW** (an
+OPNsense-derived hardened build using `durgfw` / `DurgFW` identifiers and the
+`<durgfw>` configuration root). This page is the reference for what that means in
 practice: how a platform is identified, what each platform can and cannot do
 from Niyantrak, and how much of it has been exercised on real hardware.
 
-> **Validation status (2026-11-06).** OPNsense support is exercised daily on
-> two production OPNsense 26.7 firewalls. **No pfSense device — CE or Plus —
-> has been available to this project.** Every pfSense operation is
+> **Validation status.** OPNsense support is exercised daily on
+> two production OPNsense 26.7 firewalls. **No pfSense or DURG-FW device has
+> been available to this project.** Every pfSense and DURG-FW operation is
 > implemented and covered by fixture/stub tests, and shows as *untested* in the
 > product until an administrator records a lab validation. Nothing on this page
-> should be read as "live-tested on pfSense".
+> should be read as "live-tested on pfSense or DURG-FW".
 
 ## 1. Detection
 
@@ -21,11 +23,12 @@ confidence, and re-checked on every check-in (`inc/platform/platform.php`,
 | Evidence | Says | Confidence |
 |---|---|---|
 | `opnsense-version` binary present (agent probe) | OPNsense | high |
+| `durgfw-version` binary present (agent probe) | DURG-FW | high |
 | `/etc/inc/globals.inc` with `'xml_rootobj' => 'pfsense'` (agent probe) | pfSense | high |
-| latest backup's root element `<opnsense>` / `<pfsense>` | that product | high |
+| latest backup's root element `<opnsense>` / `<durgfw>` / `<pfsense>` | that product | high |
 | legacy plugin agent (1.x) reporting `opnsense-version` output | OPNsense | medium |
 | agent self-declares a family with no marker | that family | medium |
-| FreeBSD version | **nothing** — both products run FreeBSD | — |
+| FreeBSD version | **nothing** — all three products run FreeBSD | — |
 
 pfSense edition: `/etc/inc/globals.plus.inc` exists only on Plus; otherwise a
 `2.x` version is CE and a `YY.MM` version is Plus; anything else is `unknown`.

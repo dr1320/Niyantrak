@@ -26,8 +26,8 @@ if (!function_exists('rules_editor_root')) {
     function rules_editor_root(array $fw, ?string &$error = null, ?array &$backup = null): ?DOMElement
     {
         $family = platform_adapter($fw)->family();
-        if (!in_array($family, ['opnsense', 'pfsense'], true)) {
-            $error = 'Editing firewall rules is available on verified OPNsense and pfSense firewalls only';
+        if (!in_array($family, ['opnsense', 'pfsense', 'durgfw'], true)) {
+            $error = 'Editing firewall rules is available on verified OPNsense, DURG-FW, and pfSense firewalls only';
             return null;
         }
         $base = policy_base_config((int)$fw['id']);
@@ -37,7 +37,7 @@ if (!function_exists('rules_editor_root')) {
         }
         $doc = policy_dom_load($base['xml']);
         if (!$doc || $doc->documentElement->nodeName !== $family) {
-            $error = 'The newest backup is not ' . ($family === 'pfsense' ? 'a pfSense' : 'an OPNsense') . ' configuration';
+            $error = 'The newest backup is not a ' . platform_adapter($family)->label() . ' configuration';
             return null;
         }
         $backup = $base['backup'];

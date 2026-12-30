@@ -1037,7 +1037,7 @@ if (!function_exists('policy_plan')) {
         }
         $root = $doc->documentElement;
         $family = (string)($ctx['family'] ?? '');
-        if (!in_array($root->nodeName, ['opnsense', 'pfsense'], true) || $root->nodeName !== $family) {
+        if (!in_array($root->nodeName, ['opnsense', 'pfsense', 'durgfw'], true) || $root->nodeName !== $family) {
             $plan['errors'][] = sprintf('The base configuration is <%s> but the firewall is %s; never planned across products',
                                         substr($root->nodeName, 0, 32), $family ?: 'unverified');
             return $plan;

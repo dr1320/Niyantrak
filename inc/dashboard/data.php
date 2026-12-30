@@ -597,7 +597,7 @@ if (!function_exists('dashboard_data')) {
         foreach ($fleet as $r) {
             if ($r['customer_id']) { $facets['customers'][(int)$r['customer_id']] = $r['customer_name'] ?: ('#' . $r['customer_id']); }
             if ($r['site_id']) { $facets['sites'][(int)$r['site_id']] = $r['site_name'] ?: ('#' . $r['site_id']); }
-            if ($r['platform_family']) { $facets['platforms'][$r['platform_family']] = ucfirst($r['platform_family']) === 'Opnsense' ? 'OPNsense' : ($r['platform_family'] === 'pfsense' ? 'pfSense' : $r['platform_family']); }
+            if ($r['platform_family']) { $facets['platforms'][$r['platform_family']] = match ($r['platform_family']) { 'opnsense' => 'OPNsense', 'pfsense' => 'pfSense', 'durgfw' => 'DURG-FW', default => $r['platform_family'] }; }
         }
         foreach ($facets as &$fc) { asort($fc); $fc = array_map(fn($k, $v) => ['id' => $k, 'name' => $v], array_keys($fc), $fc); }
         unset($fc);
@@ -647,7 +647,7 @@ if (!function_exists('dashboard_data')) {
             $grade = $r['scan_grade'] ? strtoupper($r['scan_grade']) : null;
             $rows[] = [
                 'id' => $r['id'], 'firewall' => $r['hostname'] ?: 'Unnamed', 'customer' => $r['customer_name'] ?: '', 'site' => $r['site_name'] ?: '',
-                'status' => $r['live'], 'platform' => $r['platform_family'] === 'pfsense' ? 'pfSense' : ($r['platform_family'] ? 'OPNsense' : ''),
+                'status' => $r['live'], 'platform' => match ($r['platform_family']) { 'pfsense' => 'pfSense', 'durgfw' => 'DURG-FW', '' => '', null => '', default => 'OPNsense' },
                 'version' => $r['platform_os_version'] ?: ($r['opnsense_version'] ?: ($r['current_version'] ?: '')),
                 'wan' => $ctx->presentation ? '' : $r['wan'], 'health' => $r['health'], 'health_grade' => $r['health_grade'], 'health_tip' => $r['health_tip'],
                 'scan' => $grade ? ['grade' => $grade, 'old' => (time() - strtotime($r['scan_at'])) / 86400 > 30, 'score' => (int)$r['scan_score'],
@@ -690,7 +690,7 @@ if (!function_exists('dashboard_data')) {
                 default => 'healthy',
             };
             $points[] = ['id' => $r['id'], 'name' => $r['hostname'], 'customer' => $r['customer_name'] ?: '', 'site' => $r['site_name'] ?: '',
-                         'platform' => $r['platform_family'] === 'pfsense' ? 'pfSense' : 'OPNsense', 'status' => $r['live'], 'tone' => $tone, 'health' => $r['health'],
+                         'platform' => match ($r['platform_family']) { 'pfsense' => 'pfSense', 'durgfw' => 'DURG-FW', default => 'OPNsense' }, 'status' => $r['live'], 'tone' => $tone, 'health' => $r['health'],
                          'seen' => dash_ts($r['seen']), 'alerts' => $r['incidents'], 'lat' => round($lat, 5), 'lng' => round($lng, 5),
                          'place' => $ctx->presentation ? '' : (string)($r['location_label'] ?? '')];
         }

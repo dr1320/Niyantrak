@@ -216,7 +216,7 @@ if (!function_exists('dashboard_user_id')) {
                     if (is_numeric($v) && fg_get((int)$v) !== null) { $out[$k] = (int)$v; } else { $errors[] = 'Unknown group'; }
                     break;
                 case 'platform':
-                    if (in_array($v, ['opnsense', 'pfsense'], true)) { $out[$k] = $v; } else { $errors[] = 'Unknown platform'; }
+                    if (in_array($v, ['opnsense', 'pfsense', 'durgfw'], true)) { $out[$k] = $v; } else { $errors[] = 'Unknown platform'; }
                     break;
                 case 'favorites':
                 case 'problems':
