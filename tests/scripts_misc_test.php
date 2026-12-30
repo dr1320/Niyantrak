@@ -335,7 +335,7 @@ $r = job_run('scripts/create_opnmgr_alias.php', [], $env);
 T::ok($r['code'] === 1 && str_contains($r['err'], 'Usage: php create_opnmgr_alias.php'), 'without a firewall id it prints the usage and exits 1 (it exited 0)');
 file_put_contents("$stub/curl_out", "<html>rate limited</html>");
 $r = job_run('scripts/create_opnmgr_alias.php', ['1'], $env);
-T::ok($r['code'] === 1 && str_contains($r['err'], 'Could not determine OPNManager server IP'), 'an answer that is not an address is refused');
+T::ok($r['code'] === 1 && str_contains($r['err'], 'Could not determine Niyantrak server IP'), 'an answer that is not an address is refused');
 file_put_contents("$stub/curl_out", "203.0.113.9\n");
 $r = job_run('scripts/create_opnmgr_alias.php', ['999999999'], $env);
 T::ok($r['code'] === 1 && str_contains($r['err'], 'Firewall ID 999999999 not found'), 'an unknown firewall is refused');

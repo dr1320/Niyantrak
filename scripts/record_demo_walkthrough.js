@@ -210,8 +210,9 @@ async function clearCaption(page) {
   await sleep(3400);
   const before = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
   await page.evaluate(() => {
-    const b = document.getElementById('theme-toggle');
+    const b = document.querySelector('[data-theme-choice="light"]') || document.getElementById('theme-toggle');
     if (b) b.click();
+    else if (window.opnmgrTheme && window.opnmgrTheme.set) window.opnmgrTheme.set('light');
   });
   try {
     await page.waitForFunction(
