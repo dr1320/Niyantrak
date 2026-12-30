@@ -15,6 +15,6 @@
     "axe-core": "4.14.1",
     "eslint": "10.17.0",
     "globals": "17.15.0",
-    "puppeteer": "26.1.0"
+    "puppeteer": "26.2.0"
   }
 }
