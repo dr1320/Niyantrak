@@ -169,8 +169,8 @@ if (!function_exists('enrollment_legacy_retired_message')) {
      * enrolment key (api/enrollment_key.php -> agent_enroll.php).
      */
     function enrollment_legacy_retired_message(): string {
-        return 'The legacy enrollment script has been retired. Add the firewall in OPNManager, '
-             . 'then enrol it with the OPNManager agent plugin and its enrollment key.';
+        return 'The legacy enrollment script has been retired. Add the firewall in Niyantrak, '
+             . 'then enrol it with the agent plugin and its enrollment key.';
     }
 }
 

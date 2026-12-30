@@ -408,7 +408,7 @@ if (!function_exists('integration_send_test')) {
         $dest = integration_destination_load($destId);
         if (!$dest) { return ['ok' => false, 'status' => 'missing', 'error' => 'Unknown destination']; }
         $eid = integration_emit('integration.test', [
-            'summary' => 'Test message from OPNManager (sent by ' . $actor . ')', 'test' => true,
+            'summary' => 'Test message from Niyantrak (sent by ' . $actor . ')', 'test' => true,
             'customer_id' => $dest['customer_id'], 'details' => ['note' => 'This is a test message; no action is required.'],
         ]);
         if (!$eid) { return ['ok' => false, 'status' => 'error', 'error' => 'Could not record test event']; }

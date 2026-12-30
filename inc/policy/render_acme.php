@@ -278,7 +278,7 @@ if (!function_exists('policy_acme_providers')) {
     {
         $out = ['installed' => false, 'configured' => false, 'ready' => false, 'version' => '', 'reason' => ''];
         if ($root === null || $root->nodeName !== 'opnsense') {
-            $out['reason'] = 'Firewall certificates through ACME are available on OPNsense only. pfSense is not supported: its ACME package keeps a different configuration, and OPNManager does not configure it.';
+            $out['reason'] = 'Firewall certificates through ACME are available on OPNsense only. pfSense is not supported: its ACME package keeps a different configuration, and Niyantrak does not configure it.';
             return $out;
         }
         $plugins = array_map('trim', explode(',', (string)(policy_dom_path($root, 'system/firmware') ? policy_dom_text(policy_dom_path($root, 'system/firmware'), 'plugins') : '')));
@@ -287,9 +287,9 @@ if (!function_exists('policy_acme_providers')) {
         $out['configured'] = $sec !== null;
         $out['version'] = $sec ? substr($sec->getAttribute('version'), 0, 16) : '';
         if (!$out['installed'] && !$out['configured']) {
-            $out['reason'] = 'The os-acme-client plugin is not installed on this firewall. Install it on the firewall (System > Firmware > Plugins) and take a new backup; OPNManager does not install packages.';
+            $out['reason'] = 'The os-acme-client plugin is not installed on this firewall. Install it on the firewall (System > Firmware > Plugins) and take a new backup; Niyantrak does not install packages.';
         } elseif (!$out['installed']) {
-            $out['reason'] = 'The firewall\'s configuration has an ACME client section, but os-acme-client is not listed as an installed plugin (it may have been removed). Install it again on the firewall and take a new backup; OPNManager does not install packages.';
+            $out['reason'] = 'The firewall\'s configuration has an ACME client section, but os-acme-client is not listed as an installed plugin (it may have been removed). Install it again on the firewall and take a new backup; Niyantrak does not install packages.';
         } elseif (!$out['configured']) {
             $out['reason'] = 'os-acme-client is installed but has not written its configuration yet. Open Services > ACME Client > Settings on the firewall once, save, and take a new backup.';
         } else {
@@ -491,7 +491,7 @@ if (!function_exists('policy_acme_providers')) {
                                           'fields' => policy_apply_fields($settings, ['UpdateCron' => '']), 'object' => []];
                 }
                 $plan['managed'][] = ['kind' => 'acme', 'key' => $o['key'], 'value' => 'removed'];
-                $plan['warnings'][] = 'ACME: certificates already issued stay in System > Trust > Certificates and keep working until they expire; they are no longer renewed by OPNManager\'s configuration.';
+                $plan['warnings'][] = 'ACME: certificates already issued stay in System > Trust > Certificates and keep working until they expire; they are no longer renewed by Niyantrak\'s configuration.';
                 continue;
             }
             $env = $o['environment'];

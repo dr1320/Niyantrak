@@ -128,7 +128,7 @@ try {
     $fwStmt->execute([(int)$firewall_id]);
     $target = $firewall_id ? $fwStmt->fetch(PDO::FETCH_ASSOC) : false;
     if (!$target) {
-        $refuse(400, 'This enrollment key is not bound to a firewall. Create a new key on the firewall\'s page in OPNManager.');
+        $refuse(400, 'This enrollment key is not bound to a firewall. Create a new key on the firewall\'s page in Niyantrak.');
     }
 
     // Re-enrolment. The same device (a reinstall keeps its hardware id, see

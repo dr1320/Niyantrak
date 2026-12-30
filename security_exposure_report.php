@@ -55,6 +55,6 @@ include __DIR__ . '/inc/header.php';
   <ol><?php foreach ($steps as $s): ?><li class="mb-2"><strong><?= $h($s['title']) ?></strong> on <?= $h(implode(', ', array_unique($s['firewalls']))) ?>.
     <?= $h($s['remediation']) ?> <span class="text-muted">Estimated improvement: <?= $h(round($s['points'])) ?> point(s) in total.</span></li><?php endforeach; ?></ol>
   <?php endif; ?>
-  <p class="small text-muted mt-3">Accepted risks are listed per firewall in OPNManager and do not count toward the score while their acceptance is in force.</p>
+  <p class="small text-muted mt-3">Accepted risks are listed per firewall in Niyantrak and do not count toward the score while their acceptance is in force.</p>
 </article>
 <?php include __DIR__ . '/inc/footer.php'; ?>

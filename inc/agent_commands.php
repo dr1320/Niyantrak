@@ -78,7 +78,7 @@ if (!function_exists('agent_command_catalog')) {
                 'risk'     => 'HIGH',
                 'params'   => ['delay_minutes' => ['type' => 'int', 'min' => 0, 'max' => 60, 'required' => false]],
                 'build'    => fn(array $p) => sprintf(
-                    '/sbin/shutdown -r +%d "Reboot requested via OPNManager"',
+                    '/sbin/shutdown -r +%d "Reboot requested via Niyantrak"',
                     $p['delay_minutes'] ?? 1
                 ),
             ],

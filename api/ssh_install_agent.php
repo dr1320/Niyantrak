@@ -60,7 +60,7 @@ if ($port < 1 || $port > 65535) {
 // www-data); the administrator installs it with the host's package manager.
 $sshpass_check = shell_exec('which sshpass 2>/dev/null');
 if (empty(trim($sshpass_check ?? ''))) {
-    echo json_encode(['success' => false, 'error' => 'sshpass is not installed on the OPNManager host. An administrator can install it with: sudo apt-get install sshpass']);
+    echo json_encode(['success' => false, 'error' => 'sshpass is not installed on the Niyantrak host. An administrator can install it with: sudo apt-get install sshpass']);
     exit;
 }
 

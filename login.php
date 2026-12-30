@@ -77,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Load brand name
-$loginBrand = 'OPNManager';
+$loginBrand = defined('APP_NAME') ? APP_NAME : 'Niyantrak';
 try {
     $rows = db()->query('SELECT `name`,`value` FROM settings')->fetchAll(PDO::FETCH_KEY_PAIR);
     if (!empty($rows['brand_name'])) $loginBrand = $rows['brand_name'];

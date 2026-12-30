@@ -1777,7 +1777,7 @@ if (!function_exists('policy_dns_objects')) {
         $allow = array_values(array_unique(array_merge($allow, security_dns_protected_domains())));
         foreach (security_dns_protected_domains() as $ph) {
             foreach ($block as $b) {
-                if ($b === $ph || str_ends_with($ph, '.' . $b)) { $errors[] = "{$where}: blocking '{$b}' would block the OPNManager server ({$ph}) the firewall checks in to"; }
+                if ($b === $ph || str_ends_with($ph, '.' . $b)) { $errors[] = "{$where}: blocking '{$b}' would block the Niyantrak server ({$ph}) the firewall checks in to"; }
             }
         }
         $nets = [];

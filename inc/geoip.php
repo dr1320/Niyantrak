@@ -100,7 +100,7 @@ function geoip_lookup($ip_address) {
     $context = stream_context_create([
         'http' => [
             'timeout' => 3,
-            'user_agent' => 'OPNManager',
+            'user_agent' => 'Niyantrak',
             'follow_location' => 0,
         ],
         'ssl' => ['verify_peer' => true, 'verify_peer_name' => true],

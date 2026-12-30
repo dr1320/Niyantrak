@@ -28,7 +28,7 @@ function branding_save_setting(string $k, string $v): void {
 }
 
 $rows  = db()->query("SELECT `name`,`value` FROM settings WHERE `name` IN ('brand_name', 'theme')")->fetchAll(PDO::FETCH_KEY_PAIR);
-$brand = $rows['brand_name'] ?? 'OPNManager';
+$brand = $rows['brand_name'] ?? (defined('APP_NAME') ? APP_NAME : 'Niyantrak');
 $theme = isset($themes[$rows['theme'] ?? '']) ? $rows['theme'] : 'professional-dark';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['save_brand'])) {

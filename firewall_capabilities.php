@@ -97,7 +97,7 @@ include __DIR__ . '/inc/header.php';
 <div class="container-fluid">
     <div class="page-header"><h1>Capabilities: <?php echo htmlspecialchars($fw['hostname']); ?></h1>
         <p class="page-description">
-            What OPNManager will do to this firewall, and why. Unknown platforms are read-only; implemented
+            What Niyantrak will do to this firewall, and why. Unknown platforms are read-only; implemented
             but never live-tested operations are "untested" and run only on designated lab devices.
         </p>
     </div>

@@ -329,7 +329,7 @@
   function manageBlock(t) {
     var box = el('div', { class: 'border-top pt-2 mt-2' });
     box.appendChild(el('div', { class: 'fw-semibold small' }, 'Operator correction'));
-    box.appendChild(el('div', { class: 'small text-muted mb-1' }, 'Changes how OPNManager interprets this tunnel. The tunnel itself is never modified.'));
+    box.appendChild(el('div', { class: 'small text-muted mb-1' }, 'Changes how Niyantrak interprets this tunnel. The tunnel itself is never modified.'));
     var msg = el('div', { class: 'small' });
     function post(body) { api('/api/vpn_pairing.php', body).then(function (r) { msg.textContent = r.success ? 'Saved.' : (r.message || 'Failed'); if (r.success) load(); }); }
     if (t.b) {

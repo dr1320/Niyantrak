@@ -72,7 +72,7 @@ if ($root === null) {
 } elseif ($op !== 'add' && $rule === null && !$depId) {
     $errors[] = 'This rule is not in the newest configuration backup of this firewall.';
 } elseif ($rule !== null && $rule['values']['managed']) {
-    $errors[] = 'This rule is managed by an OPNManager template; change the template instead.';
+    $errors[] = 'This rule is managed by a Niyantrak template; change the template instead.';
 }
 $canForm = $root !== null && !$depId && ($op === 'add' || ($rule !== null && !$rule['values']['managed']));
 

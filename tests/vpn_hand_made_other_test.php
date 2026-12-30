@@ -358,7 +358,7 @@ $ctxOwn = $ctx;
 $ctxOwn['content']['components'][0]['tunnel_ref'] = $OWN_C;
 $ctxOwn['content']['components'][0]['psk_secret_id'] = 0;
 $pw = policy_plan($baseXml, $ctxOwn);
-T::ok(!$pw['ok'] && str_contains(implode(' ', $pw['errors']), 'created by OPNManager'), "a connection OPNManager created is refused by the planner");
+T::ok(!$pw['ok'] && str_contains(implode(' ', $pw['errors']), 'created by Niyantrak'), "a connection Niyantrak created is refused by the planner");
 db()->prepare('UPDATE vpn_hand_made_secrets SET secret_enc = ? WHERE firewall_id = ?')->execute([opnmgr_encrypt('Another-key-' . bin2hex(random_bytes(10))), $fw]);
 $pt = hmo_plan($fw, (int)$r['deployment_id']);
 T::ok(!$pt['ok'] && str_contains(implode(' ', $pt['errors']), 'missing or was changed') && $noSecret(json_encode($pt['errors'])), 'a key row changed after the edit is refused');

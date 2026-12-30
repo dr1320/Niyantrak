@@ -204,7 +204,7 @@ include __DIR__ . '/inc/header.php';
       </div>
       <div class="d-flex flex-wrap align-items-center gap-2">
         <?php if (security_profile_can_push()): ?>
-        <button class="btn btn-primary" name="then" value="push" data-confirm="Assign the profile and push it? OPNManager gets a fresh backup of each firewall, builds the plans and pushes them as soon as they are ready, one firewall at a time. A plan with a blocker is not pushed. Each firewall takes a backup first and rolls back on its own if it stops checking in." data-confirm-label="Push"><i class="fas fa-paper-plane" aria-hidden="true"></i>3. Push</button>
+        <button class="btn btn-primary" name="then" value="push" data-confirm="Assign the profile and push it? Niyantrak gets a fresh backup of each firewall, builds the plans and pushes them as soon as they are ready, one firewall at a time. A plan with a blocker is not pushed. Each firewall takes a backup first and rolls back on its own if it stops checking in." data-confirm-label="Push"><i class="fas fa-paper-plane" aria-hidden="true"></i>3. Push</button>
         <button class="btn btn-outline-secondary"><i class="fas fa-eye" aria-hidden="true"></i>View plan first</button>
         <span class="small text-muted">Push assigns the profile and pushes it as soon as a fresh backup has arrived (usually a few minutes). View plan first shows every change before anything is pushed.</span>
         <?php else: ?>
@@ -227,7 +227,7 @@ include __DIR__ . '/inc/header.php';
     <form method="post" enctype="multipart/form-data" class="card card-body vstack gap-2" aria-labelledby="imp-title">
       <h2 class="section-title mb-0" id="imp-title">Import</h2>
       <input type="hidden" name="csrf" value="<?= $h($csrf) ?>"><input type="hidden" name="action" value="import">
-      <label class="form-label" for="imp-file">Profile file (.json exported from OPNManager)</label><input class="form-control" type="file" id="imp-file" name="file" accept=".json,application/json">
+      <label class="form-label" for="imp-file">Profile file (.json exported from Niyantrak)</label><input class="form-control" type="file" id="imp-file" name="file" accept=".json,application/json">
       <label class="form-label" for="imp-name">Name (optional)</label><input class="form-control" id="imp-name" name="name" maxlength="64">
       <div><button class="btn btn-secondary">Import</button></div>
     </form>

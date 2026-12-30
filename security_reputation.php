@@ -81,7 +81,7 @@ include __DIR__ . '/inc/header.php';
 ?>
 <div class="page-header"><h1>IP reputation</h1>
   <div class="page-actions"><a class="btn btn-secondary" href="/security_feeds.php">Manage feeds</a><a class="btn btn-secondary" href="/security_lookup.php">IP lookup</a></div>
-  <p class="page-description">Block traffic from addresses known for attacks, malware and abuse. Choose feeds and firewalls; OPNManager prepares a plan
+  <p class="page-description">Block traffic from addresses known for attacks, malware and abuse. Choose feeds and firewalls; Niyantrak prepares a plan
     that you review and approve before anything changes on a firewall.</p></div>
 <?php require __DIR__ . '/inc/security_subnav.php'; ?>
 <?php if ($notice !== null): ?><div class="alert alert-<?= $h($noticeType) ?>" role="alert"><?= $h($notice) ?></div><?php endif; ?>
@@ -192,13 +192,13 @@ include __DIR__ . '/inc/header.php';
         <?php endforeach; ?>
         </tbody>
       </table>
-      <p class="small text-muted mb-0 mt-2">"List fetched" is when the firewall last downloaded its list from OPNManager.</p>
+      <p class="small text-muted mb-0 mt-2">"List fetched" is when the firewall last downloaded its list from Niyantrak.</p>
       <?php endif; ?>
     </section>
     <section class="card card-body small" aria-labelledby="how-title">
       <h2 class="section-title" id="how-title">What gets put on the firewall</h2>
-      <p class="mb-2">One address list (alias) the firewall downloads from OPNManager: the selected feeds' current data plus manual block entries, minus
-        allow entries, never including OPNManager's or the firewall's own addresses; and block rules at the top of the rule set. Existing rules are not changed.</p>
+      <p class="mb-2">One address list (alias) the firewall downloads from Niyantrak: the selected feeds' current data plus manual block entries, minus
+        allow entries, never including Niyantrak's or the firewall's own addresses; and block rules at the top of the rule set. Existing rules are not changed.</p>
       <p class="mb-0 text-muted">Every change is planned against the firewall's latest backup, approved, applied with an automatic rollback timer and read back.
         Feed downloads, terms and API keys are managed under <a href="/security_feeds.php">Manage feeds</a>.</p>
       <?php

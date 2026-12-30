@@ -123,7 +123,7 @@ include __DIR__ . '/inc/header.php';
 ?>
 
 <div class="page-header"><h1>SMTP Configuration</h1>
-    <p class="page-description">The mail server OPNManager uses to send alerts and reports.</p>
+    <p class="page-description">The mail server Niyantrak uses to send alerts and reports.</p>
 </div>
 
 <div class="row">
@@ -158,7 +158,7 @@ include __DIR__ . '/inc/header.php';
                     <div class="row g-2 mt-1">
                         <div class="col-md-6">
                             <label class="form-label fw-bold text-sm">Username</label>
-                            <input aria-label="Username" type="text" name="smtp_username" class="form-control form-control-sm" value="<?php echo htmlspecialchars($smtp_username); ?>" placeholder="the mailbox OPNManager authenticates as">
+                            <input aria-label="Username" type="text" name="smtp_username" class="form-control form-control-sm" value="<?php echo htmlspecialchars($smtp_username); ?>" placeholder="the mailbox Niyantrak authenticates as">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-bold text-sm">Password</label>

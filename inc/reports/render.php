@@ -27,7 +27,7 @@ if (!function_exists('report_fmt_ts')) {
 if (!function_exists('report_branding')) {
     /** Brand name and logo as a data: URI. The logo is read only from under assets/ and only as an image type. */
     function report_branding(): array {
-        $name = (string)report_setting('brand_name', 'OPNManager');
+        $name = (string)report_setting('brand_name', defined('APP_NAME') ? APP_NAME : 'Niyantrak');
         $logoUri = null;
         $logo = (string)report_setting('logo', '');
         if ($logo !== '' && preg_match('#^/assets/[A-Za-z0-9_./-]+\.(png|jpe?g|gif)$#i', $logo) && !str_contains($logo, '..')) {

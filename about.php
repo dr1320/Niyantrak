@@ -18,7 +18,7 @@ $total_backups = $stmt->fetchColumn();
 // Security & Code Quality (3.129.0): practices this project actually follows, each backed by a check in CI or a
 // documented process (docs/ENGINEERING_STANDARDS.md). No scores and no pass/fail lights: the live results are the
 // "Automated checks" link. tests/quality_program_test.php keeps this list in step with the README.
-$repoUrl = 'https://github.com/agit8or1/OPNMGR';
+$repoUrl = 'https://github.com/dr1320/Niyantrak';
 $qualityPractices = [
     ['fa-shield-halved',     'Automated security analysis', 'Security code analysis on every change'],
     ['fa-bug',               'CVE & dependency monitoring', 'Dependencies checked against published advisories'],

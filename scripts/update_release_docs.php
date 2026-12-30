@@ -42,7 +42,7 @@ $dateStr = date('F j, Y');
 $datetime = date('Y-m-d H:i:s');
 
 echo "════════════════════════════════════════════════════════════════\n";
-echo "  OPNManager Release Documentation Updater\n";
+echo "  Niyantrak Release Documentation Updater\n";
 echo "════════════════════════════════════════════════════════════════\n";
 echo "Version: {$version}\n";
 echo "Date: {$dateStr}\n";

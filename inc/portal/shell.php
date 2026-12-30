@@ -37,7 +37,7 @@ if (!function_exists('portal_brand')) {
     /** @return array{name:string, logo:string} */
     function portal_brand(): array
     {
-        $name = 'OPNManager';
+        $name = defined('APP_NAME') ? APP_NAME : 'Niyantrak';
         $logo = '';
         try {
             require_once __DIR__ . '/../branding.php';

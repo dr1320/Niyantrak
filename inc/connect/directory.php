@@ -301,7 +301,7 @@ if (!function_exists('connect_directory_negotiated')) {
                 $s = $pdo->prepare('SELECT authority FROM connect_directory_links WHERE link_key = ? AND connection_id = ? FOR UPDATE');
                 $s->execute([$row['key'], $connId]);
                 if ($s->fetchColumn() !== 'hub') {
-                    throw new ConnectError('conflict', 'OPNManager is the name authority for this customer; its name is kept', 409);
+                    throw new ConnectError('conflict', 'Niyantrak is the name authority for this customer; its name is kept', 409);
                 }
                 $pdo->prepare('UPDATE customers SET name = ? WHERE id = ?')->execute([$row['label'], (int)$target]);
                 $pdo->prepare('UPDATE connect_directory_links SET last_label = ?, last_synced_at = ? WHERE link_key = ? AND connection_id = ?')
@@ -418,7 +418,7 @@ if (!function_exists('connect_directory_negotiated')) {
     }
 
     /**
-     * Resolve a rename or conflict row (inside the caller's transaction): keep_local makes OPNManager the name
+     * Resolve a rename or conflict row (inside the caller's transaction): keep_local makes Niyantrak the name
      * authority for that customer; use_remote takes the hub's name. The review digest must match a fresh preview.
      */
     function connect_directory_resolve(array $c, array $binding, array $resp, string $review, string $action, string $actor): string
@@ -432,7 +432,7 @@ if (!function_exists('connect_directory_negotiated')) {
             if ($action === 'keep_local') {
                 db()->prepare('UPDATE connect_directory_links SET authority = "local", last_label = ?, last_synced_at = ? WHERE link_key = ? AND connection_id = ?')
                     ->execute([$row['label'], $now, $row['key'], $connId]);
-                $detail = "customer #{$row['local_id']} keeps its name (OPNManager is the authority) against the hub's {$row['id']}";
+                $detail = "customer #{$row['local_id']} keeps its name (Niyantrak is the authority) against the hub's {$row['id']}";
             } else {
                 db()->prepare('UPDATE customers SET name = ? WHERE id = ?')->execute([$row['label'], (int)$row['local_id']]);
                 db()->prepare('UPDATE connect_directory_links SET authority = "hub", last_label = ?, last_synced_at = ? WHERE link_key = ? AND connection_id = ?')

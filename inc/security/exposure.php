@@ -53,7 +53,7 @@ if (!function_exists('exposure_checks')) {
                 'Upgrade to a supported major release.', 'updates', 0, 'telemetry'),
             'backup_stale'           => $c(8, 'Resilience', 'No recent configuration backup',
                 'Check the backup schedule and the agent; the newest backup is older than 7 days.', 'backups', 0, 'telemetry'),
-            'drift_unacknowledged'   => $c(5, 'Change control', 'Configuration changed outside OPNManager and was not reviewed',
+            'drift_unacknowledged'   => $c(5, 'Change control', 'Configuration changed outside Niyantrak and was not reviewed',
                 'Review and acknowledge (or roll back) the drift (Configuration drift).', 'drift', 0, 'telemetry'),
             'cert_expiring'          => $c(5, 'Encryption', 'A certificate in use expires within 14 days',
                 'Renew the certificate before it expires.', 'firewall', 0, 'telemetry'),

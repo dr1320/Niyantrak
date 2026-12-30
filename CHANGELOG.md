@@ -1,8 +1,16 @@
-# OPNManager Changelog
+# Niyantrak Changelog
 
-All notable changes to OPNManager are documented here.
+All notable changes to Niyantrak (formerly OPNManager) are documented here.
 
-**Last Updated**: December 29, 2026
+**Last Updated**: December 30, 2026
+
+---
+
+## Version 3.150.0
+**Released**: December 30, 2026 | **Agent**: v1.9.9 | **pfSense agent**: v1.0.8
+
+### Changed
+- Rebranded the project and default application identity from OPNManager to **Niyantrak** (`APP_NAME`, login/2FA/header/portal/report/notification defaults, UI copy, documentation, and `dr1320/Niyantrak` repository metadata) while keeping firewall agent package names, webhook headers, and config ownership markers compatible with existing deployments.
 
 ---
 

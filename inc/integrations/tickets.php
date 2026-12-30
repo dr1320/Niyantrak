@@ -250,7 +250,7 @@ if (!function_exists('integration_ticket_update')) {
             }
             $op = $policy === 'resolve' ? 'resolve' : 'comment';
             $r = $c->call($op, $dest, $vars, integration_ticket_payload($op, $envelope, $link, $idem,
-                ['comment' => 'OPNManager: the monitored condition has cleared.']), $idem);
+                ['comment' => 'Niyantrak: the monitored condition has cleared.']), $idem);
             if ($r['outcome'] === 'success') {
                 integration_ticket_link_update((int)$link['id'], $set + [
                     'link_state' => 'closed', 'active_key' => null, 'closed_while_incident_active' => 0,
@@ -265,7 +265,7 @@ if (!function_exists('integration_ticket_update')) {
             $recent = $link['last_auto_reopen_at'] && strtotime($link['last_auto_reopen_at']) > time() - 3600;
             if ($dest['on_external_close'] === 'reopen_ticket' && !$recent) {
                 $r = $c->call('reopen', $dest, $vars, integration_ticket_payload('reopen', $envelope, $link, $idem,
-                    ['comment' => 'OPNManager: the ticket was closed but the condition is still present.']), $idem);
+                    ['comment' => 'Niyantrak: the ticket was closed but the condition is still present.']), $idem);
                 if ($r['outcome'] === 'success') {
                     integration_ticket_link_update((int)$link['id'], $set + ['ticket_state' => 'open', 'closed_while_incident_active' => 0, 'last_auto_reopen_at' => integration_now()]);
                 }
@@ -277,9 +277,9 @@ if (!function_exists('integration_ticket_update')) {
 
         $op = 'update';
         $comment = match ($type) {
-            'incident.acknowledged' => 'OPNManager: incident acknowledged' . (!empty($envelope['details']['acknowledged_by']) ? ' by ' . $envelope['details']['acknowledged_by'] : '') . '.',
-            'incident.severity_changed' => 'OPNManager: severity changed to ' . ($envelope['incident']['severity'] ?? '?') . '.',
-            'incident.escalated' => 'OPNManager: escalated, still unacknowledged.',
+            'incident.acknowledged' => 'Niyantrak: incident acknowledged' . (!empty($envelope['details']['acknowledged_by']) ? ' by ' . $envelope['details']['acknowledged_by'] : '') . '.',
+            'incident.severity_changed' => 'Niyantrak: severity changed to ' . ($envelope['incident']['severity'] ?? '?') . '.',
+            'incident.escalated' => 'Niyantrak: escalated, still unacknowledged.',
             default => null,
         };
         $r = $c->call($op, $dest, $vars, integration_ticket_payload($op, $envelope, $link, $idem, ['comment' => $comment]), $idem);

@@ -73,7 +73,7 @@ if ($token === '') {
 $post = http_build_query([
     'token'   => $token,
     'user'    => $userKey,
-    'title'   => 'OPNManager test notification',
+    'title'   => (defined('APP_NAME') ? APP_NAME : 'Niyantrak') . ' test notification',
     'message' => 'If you can read this, Pushover alerts are configured correctly.',
     'priority' => 0,
 ]);

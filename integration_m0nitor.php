@@ -110,7 +110,7 @@ include __DIR__ . '/inc/header.php';
             <li>HMAC secret: the value stored on this destination<?php echo isset($dest['secrets']['auth_header']) ? ', and the same Authorization header value' : ''; ?>. m0nitor sends to https URLs only.</li>
             <li>Choose the categories and minimum severity there, then use m0nitor's test button. The test appears under <em>Received</em> below.</li>
         </ol>
-        <p class="small text-muted mb-0">m0nitor's webhook carries no timestamp, so a freshness window cannot be enforced; identical messages are accepted once, and a resolved finding is never reopened. m0nitor sends a recovery only for health findings; security findings stay open here until acknowledged or resolved in OPNManager.
+        <p class="small text-muted mb-0">m0nitor's webhook carries no timestamp, so a freshness window cannot be enforced; identical messages are accepted once, and a resolved finding is never reopened. m0nitor sends a recovery only for health findings; security findings stay open here until acknowledged or resolved in Niyantrak.
             <?php if ($base !== ''): ?> m0nitor: <a href="<?php echo ih($base . '/netmon/'); ?>" target="_blank" rel="noopener noreferrer"><?php echo ih($base); ?></a><?php endif; ?></p>
     </div></div>
 

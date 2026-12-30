@@ -26,7 +26,7 @@ include __DIR__ . '/inc/header.php';
 
             <div class="alert alert-info">
                 <h2 class="h5"><i class="fas fa-info-circle me-2"></i>Why SSH Access?</h2>
-                <p class="mb-0">SSH access allows OPNManager to automatically repair agents, run remote commands, and manage firewalls without manual intervention.</p>
+                <p class="mb-0">SSH access allows Niyantrak to automatically repair agents, run remote commands, and manage firewalls without manual intervention.</p>
             </div>
 
             <div class="card">
@@ -68,7 +68,7 @@ include __DIR__ . '/inc/header.php';
                 <div class="card-body">
                     <div class="alert alert-warning">
                         <strong>Firewall Rule Must Be Added Manually</strong>
-                        <p class="mb-0 mt-2">For each firewall, you must create a firewall rule to allow SSH from the OPNManager server.</p>
+                        <p class="mb-0 mt-2">For each firewall, you must create a firewall rule to allow SSH from the Niyantrak server.</p>
                     </div>
 
                     <h3 class="h6  mb-3">Step-by-Step Instructions:</h3>
@@ -119,7 +119,7 @@ include __DIR__ . '/inc/header.php';
                                             </tr>
                                             <tr>
                                                 <td><strong>Source:</strong></td>
-                                                <td><code class="text-warning"><?php echo htmlspecialchars($manager_ip ?: 'not configured'); ?></code> (OPNManager server)</td>
+                                                <td><code class="text-warning"><?php echo htmlspecialchars($manager_ip ?: 'not configured'); ?></code> (Niyantrak server)</td>
                                             </tr>
                                             <tr>
                                                 <td><strong>Destination:</strong></td>
@@ -131,7 +131,7 @@ include __DIR__ . '/inc/header.php';
                                             </tr>
                                             <tr>
                                                 <td><strong>Description:</strong></td>
-                                                <td><code class="text-info">OPNManager Remote Access</code></td>
+                                                <td><code class="text-info">Niyantrak Remote Access</code></td>
                                             </tr>
                                         </tbody>
                                     </table>

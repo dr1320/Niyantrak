@@ -214,7 +214,7 @@ include __DIR__ . '/inc/header.php';
             <?php endforeach; ?>
           </div>
           <?php if (!array_filter(array_column($rows, 'key'))): ?>
-            <div class="small text-muted mt-1" data-no-client-server="<?= $h($kindKey) ?>">No <?= $h($kindLabel) ?> server here takes clients from OPNManager.
+            <div class="small text-muted mt-1" data-no-client-server="<?= $h($kindKey) ?>">No <?= $h($kindLabel) ?> server here takes clients from Niyantrak.
               <a href="/firewall_details.php?id=<?= $fid ?>#vpn">Set up <?= $h($kindLabel) ?> remote access on the VPN tab</a>.</div>
           <?php endif; ?>
           <?php endif; ?>
@@ -230,7 +230,7 @@ include __DIR__ . '/inc/header.php';
 <section class="card mb-3" aria-labelledby="wiz-client-title">
   <div class="card-body">
     <h2 class="section-title" id="wiz-client-title">3. New WireGuard client on <?= $h($hm['name']) ?></h2>
-    <p class="small text-muted content-narrow">This instance was set up by hand on the firewall. OPNManager adds one peer to it with new keys and leaves the
+    <p class="small text-muted content-narrow">This instance was set up by hand on the firewall. Niyantrak adds one peer to it with new keys and leaves the
       instance, its other peers, rules and NAT as they are.</p>
     <form method="post" action="<?= $h($tg['action_url']) ?>" class="row g-3 align-items-end content-narrow" id="wiz-client-form">
       <input type="hidden" name="csrf" value="<?= $h($csrf) ?>"><input type="hidden" name="firewall_id" value="<?= $fid ?>">
@@ -263,8 +263,8 @@ include __DIR__ . '/inc/header.php';
 <section class="card mb-3" aria-labelledby="wiz-client-title">
   <div class="card-body">
     <h2 class="section-title" id="wiz-client-title">3. New <?= $h(VPN_CLIENT_TYPES[$ukind]) ?> user on <?= $h($hmuSel['name']) ?></h2>
-    <p class="small text-muted content-narrow">This server was set up by hand on the firewall. <?php if ($ukind === 'ipsec'): ?>OPNManager adds one EAP user
-      (user name and password) to the firewall's pre-shared keys; the user can sign in to every IPsec connection there that uses EAP-MSCHAPv2.<?php else: ?>OPNManager adds
+    <p class="small text-muted content-narrow">This server was set up by hand on the firewall. <?php if ($ukind === 'ipsec'): ?>Niyantrak adds one EAP user
+      (user name and password) to the firewall's pre-shared keys; the user can sign in to every IPsec connection there that uses EAP-MSCHAPv2.<?php else: ?>Niyantrak adds
       <?= $hmuSel['needs_cert'] ? 'a client certificate signed by the server\'s certificate authority' : '' ?><?= $hmuSel['needs_cert'] && $hmuSel['local_user'] ? ' and ' : '' ?><?= $hmuSel['local_user'] ? 'a local user with no privileges and no shell' : '' ?>,
       and gives you the profile.<?php endif; ?> The server, its rules and other users stay as they are.</p>
     <form method="post" action="<?= $h($tg['action_url']) ?>" class="row g-3 align-items-end content-narrow" id="wiz-client-form">

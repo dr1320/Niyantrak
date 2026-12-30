@@ -151,7 +151,7 @@ if (!function_exists('policy_wg_add_find_instance')) {
                 continue;
             }
             if (policy_wg_is_owned($o['instance_uuid'], $owned)) {
-                $plan['errors'][] = 'This WireGuard instance was created by OPNManager; add clients from its remote-access section instead';
+                $plan['errors'][] = 'This WireGuard instance was created by Niyantrak; add clients from its remote-access section instead';
                 continue;
             }
             if (!hash_equals($o['instance_pubkey_sha256'], hash('sha256', (string)policy_dom_text($inst, 'pubkey')))) {

@@ -94,8 +94,8 @@ $bom = [
     'serialNumber' => 'urn:uuid:' . vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex(random_bytes(16)), 4)),
     'metadata' => [
         'timestamp' => gmdate('Y-m-d\TH:i:s\Z'),
-        'tools' => ['components' => [['type' => 'application', 'name' => 'opnmanager-sbom', 'version' => $version]]],
-        'component' => ['type' => 'application', 'bom-ref' => 'opnmanager@' . $version, 'name' => 'OPNManager', 'version' => $version,
+        'tools' => ['components' => [['type' => 'application', 'name' => 'niyantrak-sbom', 'version' => $version]]],
+        'component' => ['type' => 'application', 'bom-ref' => 'niyantrak@' . $version, 'name' => 'Niyantrak', 'version' => $version,
                         'licenses' => [['license' => ['id' => 'MIT']]]],
     ],
     'components' => $components,

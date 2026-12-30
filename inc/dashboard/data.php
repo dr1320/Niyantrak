@@ -769,7 +769,7 @@ if (!function_exists('dashboard_data')) {
         $rows[] = $bt['reporting']
             ? ['key' => 'blocked', 'label' => 'Blocked today', 'value' => number_format($bt['packets']), 'total' => null, 'tone' => 'neutral',
                'meta' => $bt['reporting'] < $n ? "{$bt['reporting']} of {$n} firewalls report" : 'Packets on managed block rules', 'href' => '/security_center.php',
-               'tip' => 'Packets blocked today by the block rules OPNManager manages (IP reputation, geographic restrictions, emergency blocks), from agent 1.9.0 or later.']
+               'tip' => 'Packets blocked today by the block rules Niyantrak manages (IP reputation, geographic restrictions, emergency blocks), from agent 1.9.0 or later.']
             : ['key' => 'blocked', 'label' => 'Blocked connections', 'unavailable' => true, 'tip' => 'Not measured: needs agent 1.9.0 or later on the firewalls.'];
         return ['rows' => $rows, 'total' => $n];
     }
@@ -1166,7 +1166,7 @@ if (!function_exists('dashboard_data')) {
             return ['label' => $label, 'value' => $r['hits'], 'max' => $max, 'display' => number_format($r['hits']), 'tone' => 'danger'];
         }, $d['top']);
         return ['rows' => $rows, 'empty' => $what === 'countries' ? 'No countries yet (needs the DB-IP dataset under Geographic restrictions, and logged blocks).' : 'No blocked ports logged in the last 7 days.',
-                'note' => 'Last 7 days, logged blocks on OPNManager-managed rules.'];
+                'note' => 'Last 7 days, logged blocks on Niyantrak-managed rules.'];
     }
 
     function dashboard_provider_sec_blocks(DashCtx $ctx, array $cfg, array $params, array $filters): array
@@ -1463,7 +1463,7 @@ if (!function_exists('dashboard_data')) {
         try { db()->query('SELECT 1')->fetchColumn(); $rows[] = ['label' => 'Database', 'value' => 'Responding (' . round((microtime(true) - $t0) * 1000, 1) . ' ms)', 'tone' => 'success']; }
         catch (Throwable $e) { $rows[] = ['label' => 'Database', 'value' => 'Not responding', 'tone' => 'danger']; }
         $rows[] = ['label' => 'PHP', 'value' => PHP_VERSION];
-        $rows[] = ['label' => 'OPNManager', 'value' => defined('APP_VERSION') ? 'v' . APP_VERSION : '-'];
+        $rows[] = ['label' => defined('APP_NAME') ? APP_NAME : 'Niyantrak', 'value' => defined('APP_VERSION') ? 'v' . APP_VERSION : '-'];
         return ['rows' => $rows];
     }
 
@@ -1674,7 +1674,7 @@ if (!function_exists('dashboard_php_security_row')) {
             return null;
         }
         return ['key' => 'cond:php_security', 'severity' => $ps['status'] === 'red' ? 'critical' : 'warning', 'category' => 'Server', 'count' => 1,
-                'text' => 'OPNManager server PHP: ' . $ps['summary'], 'firewall' => '', 'customer' => '',
+                'text' => 'Niyantrak server PHP: ' . $ps['summary'], 'firewall' => '', 'customer' => '',
                 'when' => dash_ts(date('Y-m-d H:i:s', (int)$ps['checked_at'])), 'href' => '/system_update.php#php-security', 'children' => []];
     }
 }

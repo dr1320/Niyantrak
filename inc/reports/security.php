@@ -319,7 +319,7 @@ if (!function_exists('report_security_sections')) {
                 if (!empty($d['blocked'])) {
                     $bk = $d['blocked'];
                     $kl = security_block_kind_labels();
-                    $o .= '<h3>Blocked traffic</h3><p>' . $h(number_format($bk['packets'])) . ' packets blocked by OPNManager-managed rules'
+                    $o .= '<h3>Blocked traffic</h3><p>' . $h(number_format($bk['packets'])) . ' packets blocked by Niyantrak-managed rules'
                         . ($bk['by_kind'] ? ' (' . $h(implode(', ', array_map(fn($k, $v) => ($kl[$k] ?? $k) . ' ' . number_format($v), array_keys($bk['by_kind']), $bk['by_kind']))) . ')' : '')
                         . '; ' . $h(number_format($bk['unique_remotes'])) . ' distinct addresses seen in the logs.</p>';
                     if ($bk['remotes']) {
@@ -338,7 +338,7 @@ if (!function_exists('report_security_sections')) {
                     if ($bk['countries']) {
                         $o .= '<p class="muted">Top countries (DB-IP): ' . $h(implode(', ', array_map(fn($c, $v) => "{$c} " . number_format($v), array_keys($bk['countries']), $bk['countries']))) . '.</p>';
                     }
-                    $o .= '<p class="muted">Packets come from pf\'s rule counters; addresses and ports from the firewall log (rules with logging on). Only rules OPNManager manages are counted.</p>';
+                    $o .= '<p class="muted">Packets come from pf\'s rule counters; addresses and ports from the firewall log (rules with logging on). Only rules Niyantrak manages are counted.</p>';
                 }
                 if (!empty($d['blocked_note'])) { $o .= '<div class="note">' . $h($d['blocked_note']) . '</div>'; }
                 break;

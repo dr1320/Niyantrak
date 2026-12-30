@@ -1,4 +1,4 @@
-# Working on OPNManager
+# Working on Niyantrak
 
 Instructions for anyone changing this repository: people, Claude Code, Codex and other coding agents.
 `CLAUDE.md` imports this file, so there is one copy of the rules.
@@ -89,7 +89,7 @@ a change pass.
 The shared AGIT0R standards in [docs/ENGINEERING_STANDARDS.md](docs/ENGINEERING_STANDARDS.md) apply to every change:
 secure development, dependency and CVE management, code construction, performance, automated checks, testing,
 the audit schedule, remediation targets (critical 48 hours, high 7 days, medium 30 days, low 90 days) and reporting.
-Its OPNManager sections map them to this repository: engineering requirements for every change, product-specific
+Its Niyantrak sections map them to this repository: engineering requirements for every change, product-specific
 requirements, the automated checks, code quality baselines, release targets, reporting states and the gaps. It is the
 single authoritative standard; this file and [CLAUDE.md](CLAUDE.md) refer to it rather than restating it. In short:
 

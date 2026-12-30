@@ -181,7 +181,7 @@ if (isset($_GET['updated']) && $_GET['updated'] == '1') {
     $warn = (string) ($_GET['policy_warn'] ?? '');
     if ($warn === 'no_manager_address') {
         $notice .= ' Web GUI restriction was NOT applied: this server could not determine its '
-                 . 'own address, and applying the rule without it would lock OPNManager out of '
+                 . 'own address, and applying the rule without it would lock Niyantrak out of '
                  . 'the firewall. Set the manager FQDN in Settings.';
     } elseif (str_starts_with($warn, 'unparsed:')) {
         // Escaped once, where the notice is printed (it was escaped here too, so "<" showed as "&lt;").
@@ -1015,7 +1015,7 @@ include __DIR__ . '/inc/header.php';
                                                     <strong>Restricts the firewall's web GUI on WAN to these addresses.</strong><br>
                                                     &check; Comma-separated addresses or CIDRs (e.g. 203.0.113.10, 198.51.100.0/24)<br>
                                                     &check; This management server is always permitted, so a typo here cannot
-                                                    cut OPNManager off from the firewall<br>
+                                                    cut Niyantrak off from the firewall<br>
                                                     &check; LAN access is never restricted by this setting<br>
                                                     &check; Leave empty to remove the restriction<br>
                                                     <span class="text-muted">Applied by the agent on its next check-in.</span>
@@ -3224,7 +3224,7 @@ function showEnrollmentKeyModal(key, expiresAt) {
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body">
-                        <p class="mb-3">Copy this enrollment key and paste it into the OPNManager Agent plugin on your OPNsense firewall:</p>
+                        <p class="mb-3">Copy this enrollment key and paste it into the agent plugin on your OPNsense firewall:</p>
                         <div class="mb-3">
                             <label class="form-label" for="enrollmentKeyValue">Enrollment Key:</label>
                             <div class="input-group">

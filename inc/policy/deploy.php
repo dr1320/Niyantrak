@@ -154,7 +154,7 @@ if (!function_exists('policy_context')) {
         }
         $errors = [];
         if (!$rev['integrity_ok']) {
-            $errors[] = 'The revision content does not match its recorded hash; it has been modified outside OPNManager';
+            $errors[] = 'The revision content does not match its recorded hash; it has been modified outside Niyantrak';
         }
         if ($rev['status'] !== 'published') {
             $errors[] = "Revision {$rev['revision']} is {$rev['status']}; only published revisions are planned for deployment";

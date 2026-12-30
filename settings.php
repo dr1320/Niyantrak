@@ -283,7 +283,7 @@ include __DIR__ . '/inc/header.php';
     'Manager' => [
       ['icon' => 'gear', 'title' => 'General', 'desc' => 'Timezone and preferences', 'modal' => 'generalSettings'],
       ['icon' => 'heart-pulse', 'title' => 'Manager health', 'desc' => 'This server, not the fleet', 'href' => 'health_monitor.php', 'show' => !function_exists('can') || can('health.view')],
-      ['icon' => 'rotate', 'title' => 'System update', 'desc' => 'Update OPNManager itself', 'href' => 'system_update.php', 'show' => !function_exists('can') || can('system.maintenance')],
+      ['icon' => 'rotate', 'title' => 'System update', 'desc' => 'Update Niyantrak itself', 'href' => 'system_update.php', 'show' => !function_exists('can') || can('system.maintenance')],
       ['icon' => 'box-archive', 'title' => 'System backup', 'desc' => 'Back up and restore this manager', 'href' => 'system_backup.php'],
       ['icon' => 'database', 'title' => 'Backup retention', 'desc' => 'How long firewall backups are kept', 'modal' => 'backupRetentionModal'],
       ['icon' => 'palette', 'title' => 'Branding', 'desc' => 'Colours and logo', 'href' => 'branding.php'],
@@ -478,7 +478,7 @@ include __DIR__ . '/inc/header.php';
         </form>
         <details class="small mt-2"><summary>Privacy, OpenStreetMap's rules and troubleshooting</summary>
           <ul class="mt-2 mb-0 ps-3 text-muted">
-            <li>Each viewer's browser loads tiles directly; OPNManager never fetches or proxies them. The provider sees the viewer's IP address and the
+            <li>Each viewer's browser loads tiles directly; Niyantrak never fetches or proxies them. The provider sees the viewer's IP address and the
               map area; OpenStreetMap also sees this installation's address (its origin, without any path or query), which its policy requires.
               Firewall names, customers and addresses are never sent.</li>
             <li>OpenStreetMap's public tiles are a donated service with a <a href="https://operations.osmfoundation.org/policies/tiles/" target="_blank" rel="noopener">usage policy</a>:

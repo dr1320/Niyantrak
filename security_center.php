@@ -158,8 +158,8 @@ include __DIR__ . '/inc/header.php';
         <td><?= $r['profile'] ? $h($r['profile']['name']) : '<span class="status-badge tone-warning">None</span>' ?></td>
         <td class="text-nowrap"><?php $cs = $compliance[(int)$r['id']] ?? null; if ($cs !== null): [$cl, $ct] = $complianceLabel[$cs] ?? ['Unknown', 'neutral']; ?>
           <a class="status-badge tone-<?= $ct ?><?= security_compliance_pulse($cs) ?> text-decoration-none" href="/policy_compliance.php?firewall=<?= (int)$r['id'] ?>"
-             title="Whether the firewall still has the settings OPNManager applied"><?= $h($cl) ?></a>
-          <?php else: ?><span class="text-muted small" title="OPNManager does not manage settings on this firewall yet">Not managed</span><?php endif; ?></td>
+             title="Whether the firewall still has the settings Niyantrak applied"><?= $h($cl) ?></a>
+          <?php else: ?><span class="text-muted small" title="Niyantrak does not manage settings on this firewall yet">Not managed</span><?php endif; ?></td>
         <td class="text-nowrap"><?php $vs = $vulns[(int)$r['id']] ?? null; if ($vs && $vs['reported'] && $vs['packages'] > 0): ?>
           <?php $fixN = count($vs['fixable']); // 3.144.0: red only when an update waiting would fix some; otherwise nothing to install yet ?>
           <a class="status-badge tone-<?= $fixN ? 'danger' : 'warning' ?> text-decoration-none" href="/firewall_details.php?id=<?= (int)$r['id'] ?>#vulnerable-packages"

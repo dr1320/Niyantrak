@@ -36,11 +36,11 @@ class OpnmgrConnectorSlack implements OpnmgrIntegrationConnector {
             ['type' => 'section', 'fields' => array_slice($fields, 0, 10)],
         ];
         if (!empty($env['test'])) {
-            $blocks[] = ['type' => 'context', 'elements' => [['type' => 'mrkdwn', 'text' => 'Test message sent by an operator from OPNManager.']]];
+            $blocks[] = ['type' => 'context', 'elements' => [['type' => 'mrkdwn', 'text' => 'Test message sent by an operator from Niyantrak.']]];
         }
         if (!empty($env['links']['manager'])) {
             $blocks[] = ['type' => 'actions', 'elements' => [[
-                'type' => 'button', 'text' => ['type' => 'plain_text', 'text' => 'Open in OPNManager'], 'url' => $env['links']['manager'],
+                'type' => 'button', 'text' => ['type' => 'plain_text', 'text' => 'Open in Niyantrak'], 'url' => $env['links']['manager'],
             ]]];
         }
         return ['text' => $title, 'blocks' => $blocks];

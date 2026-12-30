@@ -598,12 +598,12 @@ $dRev = (int)policy_deployment_get((int)$dM['id'])['revision_id'];
 $mv = policy_missing_variables($blk, $dRev);
 T::ok(in_array('management_sources', array_column($mv, 'name'), true) && ($mv[0]['type'] ?? '') === 'list:network', 'the blocked plan knows which value is missing, and its type (' . json_encode($mv) . ')');
 $pgAsk = call_endpoint('policy_deploy.php', ['method' => 'GET', 'session' => $U['admin'], 'get' => ['id' => (int)$dM['id']]]);
-T::ok(str_contains($pgAsk['body'], 'value="set_variable"') && str_contains($pgAsk['body'], 'Only OPNManager') && str_contains($pgAsk['body'], 'from the internet'), 'the plan page asks for it, with "Only OPNManager"');
+T::ok(str_contains($pgAsk['body'], 'value="set_variable"') && str_contains($pgAsk['body'], 'Only Niyantrak') && str_contains($pgAsk['body'], 'from the internet'), 'the plan page asks for it, with "Only Niyantrak"');
 T::ok(!policy_set_missing_variable($tM, 'not_a_missing_one', '192.0.2.1', 'firewall', false)['ok'], 'only a value the plan is missing can be set from it');
 T::ok(!policy_set_missing_variable($tM, 'management_sources', 'not-an-address', 'firewall', false)['ok'], 'an invalid value is refused');
 $set = policy_set_missing_variable($tM, 'management_sources', '', 'firewall', true);
 $tM2 = policy_target_get((int)$tM['id']);
-T::ok($set['ok'] && !str_contains((string)$tM2['blockers'], 'management_sources'), '"Only OPNManager" saves the manager\'s addresses and the plan no longer waits for it (' . ($set['error'] ?: $set['msg']) . ')');
+T::ok($set['ok'] && !str_contains((string)$tM2['blockers'], 'management_sources'), '"Only Niyantrak" saves the manager\'s addresses and the plan no longer waits for it (' . ($set['error'] ?: $set['msg']) . ')');
 T::eq('["10.50.0.5"]', (string)db()->query("SELECT value FROM policy_variable_values WHERE scope_type = 'firewall' AND scope_id = {$fwM} AND name = 'management_sources'")->fetchColumn(),
       'saved for this firewall: the manager\'s own addresses, which the management guard already allows');
 $pg = call_endpoint('policy_deploy.php', ['method' => 'GET', 'session' => $U['admin'], 'get' => ['id' => (int)$dM['id']]]);

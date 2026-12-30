@@ -22,6 +22,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
     <h1>OPNsense Firewall Enrollment</h1>
-    <p>The enrollment script has been retired. Add the firewall in OPNManager, then enrol it with the OPNManager agent plugin and its enrollment key.</p>
+    <p>The enrollment script has been retired. Add the firewall in Niyantrak, then enrol it with the agent plugin and its enrollment key.</p>
 </body>
 </html>

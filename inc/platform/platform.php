@@ -136,7 +136,7 @@ if (!function_exists('platform_lab_firewall_ids')) {
                        ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)")->execute([implode(',', $ids)]);
         audit_log('platform.lab_designation', [
             'object_type' => 'firewall', 'object_id' => (string)$firewallId, 'firewall_id' => $firewallId,
-            'message' => ($on ? 'Designated as' : 'Removed as') . ' a lab device (OPNManager may apply untested changes): ' . ($hostname ?: '#' . $firewallId),
+            'message' => ($on ? 'Designated as' : 'Removed as') . ' a lab device (Niyantrak may apply untested changes): ' . ($hostname ?: '#' . $firewallId),
         ]);
         return $ids;
     }

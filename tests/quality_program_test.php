@@ -172,7 +172,7 @@ $about = $read('about.php');
 check('README has a Security & Code Quality section', str_contains($readme, "\n## Security & Code Quality\n"));
 check('README links the security policy, private reporting, automated checks and standards',
     str_contains($readme, '[Security Policy](SECURITY.md)') && str_contains($readme, '/security/advisories/new')
-    && str_contains($readme, 'https://github.com/agit8or1/OPNMGR/actions') && str_contains($readme, '(docs/ENGINEERING_STANDARDS.md)'));
+    && str_contains($readme, 'https://github.com/dr1320/Niyantrak/actions') && str_contains($readme, '(docs/ENGINEERING_STANDARDS.md)'));
 check('README badges are live workflow badges, not static pass badges', str_contains($readme, 'actions/workflows/codeql.yml/badge.svg')
     && !preg_match('/img\.shields\.io\/badge\/[^)]*(passing|coverage|secure)/i', $readme));
 foreach (['README.md' => $readme, 'about.php' => $about, 'SECURITY.md' => $read('SECURITY.md')] as $f => $text) {
@@ -187,8 +187,8 @@ check('About page stylesheet uses design tokens only', is_file("$R/assets/css/pa
 check('SECURITY.md states the remediation targets and links the standard', str_contains($read('SECURITY.md'), 'critical within 48 hours') && str_contains($read('SECURITY.md'), 'docs/ENGINEERING_STANDARDS.md'));
 check('AGENTS.md and CLAUDE.md refer to the one standard', str_contains($read('AGENTS.md'), 'single authoritative standard') && str_contains($read('CLAUDE.md'), 'docs/ENGINEERING_STANDARDS.md'));
 $es = $read('docs/ENGINEERING_STANDARDS.md');
-check('the standard has the OPNManager program, product requirements and release targets', str_contains($es, '## OPNManager security and code quality program')
-    && str_contains($es, '### Product-specific requirements (OPNManager)') && str_contains($es, '### Release quality targets'));
+check('the standard has the Niyantrak program, product requirements and release targets', str_contains($es, '## Niyantrak security and code quality program')
+    && str_contains($es, '### Product-specific requirements (Niyantrak)') && str_contains($es, '### Release quality targets'));
 check('the standard names no other project', !preg_match('/clientst0r|rem0te|pr0tect|office unbound|\bst0r\b|depl0y|m0nitor|contain3r/i', $es));
 check('the recorded quality baseline matches the standard', is_array($base) && str_contains($es, sprintf('%.2f%%', $base['duplicate_percent']))
     && str_contains($es, count($base['oversized_files']) . ' files') && str_contains($es, count($base['long_functions']) . ' functions'));

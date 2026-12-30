@@ -1,6 +1,6 @@
 {
-    "name": "agit8or1/opnmanager",
-    "description": "Centralised management for OPNsense firewall fleets (OPNManager).",
+    "name": "dr1320/niyantrak",
+    "description": "Centralised management for OPNsense firewall fleets (Niyantrak).",
     "type": "project",
     "license": "MIT",
     "require": {
