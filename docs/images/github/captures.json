@@ -5,7 +5,7 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 688656
+    "bytes": 690169
   },
   {
     "name": "fleet-dashboard-light",
@@ -13,7 +13,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 686475
+    "bytes": 689065
   },
   {
     "name": "dashboard-customize-dark",
@@ -21,7 +21,7 @@
     "theme": "dark",
     "tab": "Customize",
     "viewport": "1440x1000@2x",
-    "bytes": 705021
+    "bytes": 706667
   },
   {
     "name": "dashboard-catalog-light",
@@ -32,7 +32,7 @@
       "Add widget"
     ],
     "viewport": "1440x1000@2x",
-    "bytes": 483831
+    "bytes": 483266
   },
   {
     "name": "dashboard-wallboard-dark",
@@ -40,7 +40,7 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 730474
+    "bytes": 727820
   },
   {
     "name": "fleet-firewalls-light",
@@ -48,7 +48,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 695543
+    "bytes": 692064
   },
   {
     "name": "customers-sites-dark",
@@ -56,7 +56,7 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 440865
+    "bytes": 439163
   },
   {
     "name": "firewall-statistics-dark",
@@ -64,7 +64,7 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 494230
+    "bytes": 466489
   },
   {
     "name": "firewall-overview-light",
@@ -72,7 +72,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 496758
+    "bytes": 468656
   },
   {
     "name": "firewall-security-dark",
@@ -80,7 +80,7 @@
     "theme": "dark",
     "tab": "Security",
     "viewport": "1440x1000@2x",
-    "bytes": 422691
+    "bytes": 444894
   },
   {
     "name": "vulnerable-packages-light",
@@ -88,7 +88,7 @@
     "theme": "light",
     "tab": "Security",
     "viewport": "1440x1000@2x",
-    "bytes": 457292
+    "bytes": 458750
   },
   {
     "name": "firewall-health-light",
@@ -96,7 +96,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 473309
+    "bytes": 469170
   },
   {
     "name": "health-overview-dark",
@@ -104,7 +104,7 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 636850
+    "bytes": 599671
   },
   {
     "name": "incidents-light",
@@ -112,7 +112,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 538723
+    "bytes": 537145
   },
   {
     "name": "alert-history-dark",
@@ -120,7 +120,7 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 422755
+    "bytes": 421306
   },
   {
     "name": "audit-log-light",
@@ -128,7 +128,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 620996
+    "bytes": 619712
   },
   {
     "name": "manager-health-dark",
@@ -136,7 +136,7 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 304666
+    "bytes": 298113
   },
   {
     "name": "agent-diagnostics-light",
@@ -144,7 +144,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 356851
+    "bytes": 358711
   },
   {
     "name": "ai-report-dark",
@@ -152,7 +152,7 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 458073
+    "bytes": 457358
   },
   {
     "name": "ai-report-clean-light",
@@ -160,7 +160,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 415841
+    "bytes": 414681
   },
   {
     "name": "ai-log-analysis-dark",
@@ -168,7 +168,7 @@
     "theme": "dark",
     "tab": "AI Analysis",
     "viewport": "1440x1000@2x",
-    "bytes": 413382
+    "bytes": 369218
   },
   {
     "name": "ai-settings-light",
@@ -176,7 +176,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 452945
+    "bytes": 451104
   },
   {
     "name": "config-drift-light",
@@ -184,7 +184,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 482781
+    "bytes": 481156
   },
   {
     "name": "config-diff-dark",
@@ -192,7 +192,7 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 541898
+    "bytes": 540549
   },
   {
     "name": "config-search-light",
@@ -200,7 +200,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 285028
+    "bytes": 282326
   },
   {
     "name": "backup-history-dark",
@@ -208,7 +208,7 @@
     "theme": "dark",
     "tab": "Backups",
     "viewport": "1440x1000@2x",
-    "bytes": 481822
+    "bytes": 475165
   },
   {
     "name": "fleet-updates-dark",
@@ -216,7 +216,7 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 633156
+    "bytes": 619117
   },
   {
     "name": "bulk-operations-light",
@@ -224,7 +224,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 455199
+    "bytes": 453271
   },
   {
     "name": "maintenance-windows-dark",
@@ -232,7 +232,7 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 312338
+    "bytes": 314094
   },
   {
     "name": "fleet-search-light",
@@ -240,7 +240,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 386363
+    "bytes": 382161
   },
   {
     "name": "enroll-firewall-light",
@@ -248,7 +248,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 601722
+    "bytes": 612277
   },
   {
     "name": "security-center-dark",
@@ -256,7 +256,7 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 552064
+    "bytes": 595963
   },
   {
     "name": "security-tools-light",
@@ -264,7 +264,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 438627
+    "bytes": 437311
   },
   {
     "name": "exposure-risk-light",
@@ -272,7 +272,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 553654
+    "bytes": 168820
   },
   {
     "name": "exposure-fleet-dark",
@@ -280,7 +280,7 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 538141
+    "bytes": 424853
   },
   {
     "name": "security-profiles-light",
@@ -288,7 +288,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 430767
+    "bytes": 429199
   },
   {
     "name": "custom-profile-dark",
@@ -296,7 +296,7 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 623960
+    "bytes": 621467
   },
   {
     "name": "plan-fresh-backup-light",
@@ -304,7 +304,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 581404
+    "bytes": 571689
   },
   {
     "name": "push-plan-dark",
@@ -312,7 +312,7 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 565730
+    "bytes": 566880
   },
   {
     "name": "ip-reputation-dark",
@@ -320,7 +320,7 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 605963
+    "bytes": 600743
   },
   {
     "name": "emergency-blocking-light",
@@ -328,7 +328,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 285944
+    "bytes": 284081
   },
   {
     "name": "security-exceptions-dark",
@@ -336,7 +336,7 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 463359
+    "bytes": 237186
   },
   {
     "name": "dns-filtering-light",
@@ -344,7 +344,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 588087
+    "bytes": 583270
   },
   {
     "name": "vpn-firewall-dark",
@@ -352,7 +352,7 @@
     "theme": "dark",
     "tab": "VPN",
     "viewport": "1440x1000@2x",
-    "bytes": 454513
+    "bytes": 457470
   },
   {
     "name": "vpn-openvpn-light",
@@ -360,7 +360,7 @@
     "theme": "light",
     "tab": "VPN",
     "viewport": "1440x1000@2x",
-    "bytes": 453374
+    "bytes": 424505
   },
   {
     "name": "vpn-ipsec-dark",
@@ -368,7 +368,7 @@
     "theme": "dark",
     "tab": "VPN",
     "viewport": "1440x1000@2x",
-    "bytes": 352819
+    "bytes": 339052
   },
   {
     "name": "vpn-topology-dark",
@@ -376,7 +376,7 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 352408
+    "bytes": 351440
   },
   {
     "name": "vpn-designer-light",
@@ -384,7 +384,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 439008
+    "bytes": 437095
   },
   {
     "name": "sites-light",
@@ -392,7 +392,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 315543
+    "bytes": 313938
   },
   {
     "name": "settings-dark",
@@ -400,7 +400,7 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 523315
+    "bytes": 520842
   },
   {
     "name": "users-roles-light",
@@ -408,7 +408,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 389312
+    "bytes": 470307
   },
   {
     "name": "tags-dark",
@@ -416,7 +416,7 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 237900
+    "bytes": 235947
   },
   {
     "name": "approved-commands-light",
@@ -424,7 +424,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 351732
+    "bytes": 350479
   },
   {
     "name": "alerting-dark",
@@ -432,7 +432,7 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 496180
+    "bytes": 495646
   },
   {
     "name": "system-backup-light",
@@ -440,7 +440,7 @@
     "theme": "light",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 427605
+    "bytes": 393813
   },
   {
     "name": "about-dark",
@@ -448,6 +448,6 @@
     "theme": "dark",
     "tab": null,
     "viewport": "1440x1000@2x",
-    "bytes": 507005
+    "bytes": 503589
   }
 ]
