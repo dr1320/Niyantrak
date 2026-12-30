@@ -1,7 +1,7 @@
 #!/bin/bash
-# OPNManager one-command installer for a fresh Ubuntu 22.04 or 24.04 host.
+# Niyantrak one-command installer for a fresh Ubuntu 22.04 or 24.04 host.
 #
-#   sudo scripts/install.sh [options]          run from a checkout of OPNManager
+#   sudo scripts/install.sh [options]          run from a checkout of Niyantrak
 #   sudo scripts/install.sh --dry-run          show what would be done, change nothing
 #
 # What it does, in order (each step checks first and only changes what is missing,
@@ -64,7 +64,7 @@ umask 022
 TARGET=/var/www/opnsense
 SB="${OPNMGR_INSTALL_SANDBOX:-}"
 SRC="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
-MANAGED_MARK="# Managed by scripts/install.sh (OPNManager)."
+MANAGED_MARK="# Managed by scripts/install.sh (Niyantrak)."
 
 DRY_RUN=0
 INTERACTIVE=1
@@ -241,10 +241,10 @@ if [ -z "$SB" ] && [ "$(id -u)" -ne 0 ]; then
     fi
 fi
 for f in VERSION config.php inc/env.php database/schema.sql scripts/migrate.php deploy/sudoers-opnsense-manager; do
-    [ -e "$SRC/$f" ] || die "$SRC does not look like an OPNManager checkout (missing $f)"
+    [ -e "$SRC/$f" ] || die "$SRC does not look like a Niyantrak checkout (missing $f)"
 done
 VERSION="$(tr -d '[:space:]' <"$SRC/VERSION")"
-say "OPNManager $VERSION from $SRC"
+say "Niyantrak $VERSION from $SRC"
 
 OS_ID="$(env_get ID "$(p /etc/os-release)")"
 OS_VER="$(env_get VERSION_ID "$(p /etc/os-release)")"
@@ -521,7 +521,7 @@ if [ "$EXISTING_ENV" = 0 ]; then
     else
         DB_PASS="$(random_secret)"
         {
-            printf '# OPNManager configuration, written by scripts/install.sh on %s.\n' "$(date -u +%Y-%m-%d)"
+            printf '# Niyantrak configuration, written by scripts/install.sh on %s.\n' "$(date -u +%Y-%m-%d)"
             printf '# Keep it private (0640 %s:www-data). Back it up: the keys below cannot be recovered.\n' "$OWNER"
             printf 'DB_HOST=localhost\nDB_NAME=%s\nDB_USER=%s\nDB_PASS=%s\n' "$DB_NAME" "$DB_USER" "$DB_PASS"
             printf 'APP_URL=%s\n' "$APP_URL"
@@ -636,7 +636,7 @@ if [ "$IS_GIT" = 1 ] && [ "$SAME_TREE" = 0 ]; then
         warn "deploy/opnmgr-update-wrapper changed shape; in-app update not installed"
     else
         copy_file "$UPD" "$(p /usr/local/sbin/opnmgr-update-wrapper)" 0755 root root
-        printf '# OPNManager in-app update (system_update.php). Written by scripts/install.sh.\nwww-data ALL=(root) NOPASSWD: /usr/local/sbin/opnmgr-update-wrapper\n' >"$UPD"
+        printf '# Niyantrak in-app update (system_update.php). Written by scripts/install.sh.\nwww-data ALL=(root) NOPASSWD: /usr/local/sbin/opnmgr-update-wrapper\n' >"$UPD"
         install_sudoers "$UPD" opnmgr-update
     fi
     rm -f -- "$UPD"
@@ -651,14 +651,14 @@ copy_file "$SRC/deploy/opnmanager.cron" "$(p /etc/cron.d/opnmanager)" 0644 root 
 copy_file "$SRC/deploy/opnmgr-php-remediate" "$(p /usr/local/sbin/opnmgr-php-remediate)" 0755 root root
 copy_file "$SRC/deploy/opnmanager-php-security.cron" "$(p /etc/cron.d/opnmanager-php-security)" 0644 root root
 if [ ! -f "$(p /etc/opnmgr/php-security.conf)" ]; then
-    printf '%s\n' "# OPNManager PHP security remediation policy (read by /usr/local/sbin/opnmgr-php-remediate --auto)." \
+    printf '%s\n' "# Niyantrak PHP security remediation policy (read by /usr/local/sbin/opnmgr-php-remediate --auto)." \
         "# AUTO_REMEDIATE=yes applies PHP security updates automatically, only within MAINTENANCE_HOURS (local, from-to)." \
         "AUTO_REMEDIATE=no" "MAINTENANCE_HOURS=03-05" | put_file "$(p /etc/opnmgr/php-security.conf)" 0644 root root
 else
     note "$(p /etc/opnmgr/php-security.conf) kept"
 fi
 if [ -z "$SB" ] && crontab -l -u www-data 2>/dev/null | grep -q '/var/www/opnsense/cron/'; then
-    warn "www-data's own crontab also runs OPNManager jobs; remove them (crontab -e -u www-data) or each job runs twice"
+    warn "www-data's own crontab also runs Niyantrak jobs; remove them (crontab -e -u www-data) or each job runs twice"
 fi
 
 # =============================================================================
@@ -893,7 +893,7 @@ if [ "$DRY_RUN" = 1 ]; then
     say "Dry run complete: nothing was changed. Run again without --dry-run to install."
     exit 0
 fi
-say "OPNManager $VERSION is installed at $APP_URL"
+say "Niyantrak $VERSION is installed at $APP_URL"
 if [ -n "$ADMIN_PASSWORD_SHOWN" ]; then
     say ""
     say "  Administrator: $ADMIN_USER"

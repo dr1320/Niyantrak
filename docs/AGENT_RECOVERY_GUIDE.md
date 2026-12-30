@@ -8,7 +8,7 @@
 
 ## Overview
 
-This document explains how to troubleshoot and recover agents that have stopped checking in to the OPNManager server.
+This document explains how to troubleshoot and recover agents that have stopped checking in to the Niyantrak server.
 
 ## Problem: fw-chi-edge02.northwind.example Not Checking In
 
@@ -87,7 +87,7 @@ php /var/www/opnsense/scripts/auto_reset_stale_agents.php --threshold=6
 - Manual "Reset" button for each firewall
 - Real-time output display of reset operations
 
-**Access:** Log in to OPNManager and navigate to `/admin/reset_agent.php`
+**Access:** Log in to Niyantrak and navigate to `/admin/reset_agent.php`
 
 ## Manual Recovery Options
 
@@ -97,7 +97,7 @@ If the agent spontaneously restarts (e.g., after firewall reboot), the queued em
 **Timeline:** Automatic check runs every hour
 
 ### Option 2: Use Web Interface
-1. Log in to OPNManager
+1. Log in to Niyantrak
 2. Navigate to `/admin/reset_agent.php`
 3. Find fw-chi-edge02.northwind.example in the list
 4. Click the "Reset" button

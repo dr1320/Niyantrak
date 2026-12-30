@@ -1,6 +1,6 @@
 # Security Center
 
-The Security Center is OPNManager's area for threat intelligence and firewall protection. It is being built in
+The Security Center is Niyantrak's area for threat intelligence and firewall protection. It is being built in
 increments; this page describes **what exists now** and lists what does not yet exist.
 
 | Area | Status |
@@ -88,7 +88,7 @@ many customers' firewalls, which is how enforcement would deliver it.
 | Tor exit nodes | IPv4 | CC0 (Tor Metrics) | CC0 | Blocks anonymity-network users, not necessarily attackers. |
 | DShield top attackers | IPv4 /24 | "ok … to protect your own company's network" | "Do not resell" | CC BY-NC-SA. |
 | Proofpoint ET Open compromised hosts | IPv4 | no licence on the file | unclear | At most hourly. |
-| FireHOL level 1 | IPv4/CIDR | inherits its sources | unclear | Includes bogons (refused by OPNManager's screening) and DShield data. |
+| FireHOL level 1 | IPv4/CIDR | inherits its sources | unclear | Includes bogons (refused by Niyantrak's screening) and DShield data. |
 | AbuseIPDB blacklist | IPv4/IPv6 + confidence | paid plan required | not allowed | API key required; free plan 5 downloads a day; one organisation per account. |
 | NetAPI compromised IPs (48 hours) | IPv4 | CC BY 4.0 | CC BY 4.0 | Data by [NetAPI](https://netapi.com/compromised-ips/), CC BY 4.0: credit NetAPI with an active link to that page wherever the data is shown or shared. Addresses that attacked NetAPI's honeypots in the last 48 hours, regenerated hourly; refreshed hourly, stale after 24 hours and then not used. Evaluation: [docs/feeds/NETAPI_EVALUATION.md](feeds/NETAPI_EVALUATION.md). |
 
@@ -198,7 +198,7 @@ reached the firewall. It is shown on the IP Reputation page, in the Overview and
 
 - Plans are refused when a selected feed is unknown or may not be re-served, an interface does not exist on the
   firewall, or outbound blocking has no internal interface.
-- The management-path guard treats a URL table as possibly containing anything. The only exception is OPNManager's
+- The management-path guard treats a URL table as possibly containing anything. The only exception is Niyantrak's
   own reputation list, which is composed without the manager's or firewall's addresses.
 - Deployment is the normal policy pipeline:
   - plan from a fresh backup;
@@ -219,7 +219,7 @@ reached the firewall. It is shown on the IP Reputation page, in the Overview and
    *Monitor only* installs the list without blocking).
 4. If a ticked feed is not on yet, confirm that the selected feeds' terms allow your use and serving them to your
    firewalls.
-5. *Plan protection* opens the plan: review the changes, approve, then apply. A firewall that OPNManager is not yet
+5. *Plan protection* opens the plan: review the changes, approve, then apply. A firewall that Niyantrak is not yet
    allowed to change shows *Allow changes on this firewall and re-check* to administrators.
 
 Feeds themselves are managed under *Threat feeds*: *Turn on* / *Turn off*, plain-language terms, and per-feed
@@ -257,7 +257,7 @@ Under *More options* on the IP reputation page:
   alias. Empty means everything, as before. Outbound blocking is not narrowed: it protects clients whatever they reach.
 - **Alert**: *Blocked traffic above threshold* (`security.blocked_surge`) is an opt-in alert condition. Set a number of
   packets per day for a firewall, customer or the fleet under Alerts; it compares today's packets blocked by
-  OPNManager-managed rules against it.
+  Niyantrak-managed rules against it.
 
 ## Geographic restrictions (3.90.0)
 
@@ -268,7 +268,7 @@ Under *More options* on the IP reputation page:
 The dataset is DB-IP **IP to Country Lite**:
 
 - About 700,000 IPv4 and IPv6 ranges, updated monthly.
-- Licensed **CC BY 4.0**: commercial use and redistribution are allowed with attribution. OPNManager shows "IP
+- Licensed **CC BY 4.0**: commercial use and redistribution are allowed with attribution. Niyantrak shows "IP
   Geolocation by DB-IP" wherever it uses the data.
 - MaxMind GeoLite2 is not used, because its EULA restricts disclosure to third parties.
 
@@ -333,7 +333,7 @@ and access control, never a replacement.
   left out of the list the firewall downloads.
 - **Reachable over VPN only**: every internet source is blocked for the service (no country list), except the networks
   allowed above; users reach it over a VPN. It needs the service's port: blocking every port would cut off the VPN
-  endpoint and OPNManager itself.
+  endpoint and Niyantrak itself.
 
 The exposure page of each firewall lists its **published services** with what restricts each one on the firewall
 (country-restricted, VPN only, or open to the internet) and offers *Restrict by country* and *VPN only*, which open this
@@ -351,7 +351,7 @@ firewalls through IP reputation components (block entries if the component inclu
 *Security Center › IP Lookup* explains an address or network:
 
 - which feeds list it, the matching entries and confidence;
-- first and last seen across the versions OPNManager keeps;
+- first and last seen across the versions Niyantrak keeps;
 - whether the listing is in use, and if not, why: feed disabled, stale and suspended, or listed only in earlier
   versions;
 - matching manual block and allow entries, with reason, ticket, author and expiry;
@@ -459,7 +459,7 @@ it should have and the one applied, and an open deployment with its planned chan
 
 The dashboard's firewall inventory lists each firewall's profile next to its name, coloured by compliance.
 
-**OPNManager is not locked out by a profile.** Every plan with a blocking rule puts a management guard rule first, so
+**Niyantrak is not locked out by a profile.** Every plan with a blocking rule puts a management guard rule first, so
 the manager can always reach the firewall, and a plan is refused when a block rule could stop the agent reaching the
 manager: one aimed at the manager's addresses, or applied outbound to any destination (see
 [POLICY_TEMPLATES.md](POLICY_TEMPLATES.md), *Management path*). Since 3.145.0 there is no outbound guard rule: on a
@@ -527,7 +527,7 @@ a firewall's page, a customer, IP lookup results and incidents. The button pre-f
   timer (`/usr/local/opnmgr/emergency_expire.sh`) for its expiry, and installs the boot hook
   `/usr/local/etc/rc.syshook.d/start/61-opnmgr-emergency`. After a reboot the hook restores unexpired entries and
   their timers.
-- **Expiry works without the manager.** It happens on the firewall, even while OPNManager is unreachable.
+- **Expiry works without the manager.** It happens on the firewall, even while Niyantrak is unreachable.
 - **Several blocks on one address.** Undo or expiry removes the address from the table only when no other active
   block holds it.
 - **pfSense (3.146.0).** pfSense has no external alias type, so the table is an empty *host* alias with the same name
@@ -547,7 +547,7 @@ a firewall's page, a customer, IP lookup results and incidents. The button pre-f
 ## Exposure and risk (3.99.0)
 
 *Security Center > Exposure and risk* shows what each firewall exposes to the internet and which protections are
-missing. It works only from OPNManager's own data: the newest configuration backup and its records. It never scans,
+missing. It works only from Niyantrak's own data: the newest configuration backup and its records. It never scans,
 and never uses AI to score.
 
 ### Score
@@ -575,10 +575,10 @@ contribution with its evidence, the fix, and the estimated improvement.
 | Root SSH login with a password | 8 | configuration |
 | UPnP enabled | 10 | configuration |
 | No remote syslog | 3 | configuration |
-| No IP reputation / no security profile / protections not applied / emergency blocking not ready | 12 / 5 / 6 / 3 | OPNManager |
-| Feeds in use outdated or failing | 6 | OPNManager |
+| No IP reputation / no security profile / protections not applied / emergency blocking not ready | 12 / 5 / 6 / 3 | Niyantrak |
+| Feeds in use outdated or failing | 6 | Niyantrak |
 | Updates available / unsupported major release | 8 / 20 | agent telemetry (check-in within 24 hours) |
-| Newest backup older than 7 days / unreviewed drift / certificate in use expiring within 14 days | 8 / 5 / 5 | OPNManager |
+| Newest backup older than 7 days / unreviewed drift / certificate in use expiring within 14 days | 8 / 5 / 5 | Niyantrak |
 
 ### Unknown, coverage and confidence
 
@@ -672,13 +672,13 @@ scam sites: the firewall's DNS resolver (Unbound) refuses to look up domains on 
 
 | Source | How it reaches the firewall |
 |---|---|
-| OPNsense's own lists (Hagezi Threat Intelligence Feeds Mini/Medium/full, NetAPI compromised domains, badware hosters, scams, dynamic DNS, DoH/VPN bypass, gambling, ads) | each firewall downloads them from the publisher; OPNManager does not redistribute them (Hagezi: GPL-3.0) |
-| Your domain feeds (custom or customer feeds with domain data) | served by OPNManager from a tokenised URL, like the IP reputation list; built-in feeds whose terms do not allow re-serving are refused |
+| OPNsense's own lists (Hagezi Threat Intelligence Feeds Mini/Medium/full, NetAPI compromised domains, badware hosters, scams, dynamic DNS, DoH/VPN bypass, gambling, ads) | each firewall downloads them from the publisher; Niyantrak does not redistribute them (Hagezi: GPL-3.0) |
+| Your domain feeds (custom or customer feeds with domain data) | served by Niyantrak from a tokenised URL, like the IP reputation list; built-in feeds whose terms do not allow re-serving are refused |
 | Domains to block or allow (at most 64 each) | written into the policy |
 
 On the firewall this is one blocklist policy under *Services > Unbound DNS > Blocklist* (OPNsense 25.7 or later),
 marked as managed, plus a daily cron job *Refresh DNS blocklists*. Other blocklist policies are not touched. The
-OPNManager server's own name is always on the allow list, and a plan that would block its domain is refused.
+Niyantrak server's own name is always on the allow list, and a plan that would block its domain is refused.
 
 Because OPNsense loads blocklists only when its "Update Unbound DNSBLs" action runs, applying a plan that changes
 DNS filtering runs `configctl template reload OPNsense/Unbound/*` and `configctl unbound dnsbl` after the install,
@@ -706,7 +706,7 @@ automatically would break the service it publishes.
 
 ## Blocked-traffic telemetry (3.107.0, agent 1.9.0)
 
-Agent 1.9.0 reports what the block rules OPNManager manages have blocked. Only rules whose description carries the
+Agent 1.9.0 reports what the block rules Niyantrak manages have blocked. Only rules whose description carries the
 `[opnmgr:tpl=N:obj=KEY]` marker are reported: IP reputation, geographic restriction, emergency blocking and the
 block rules of security profiles. Rules made by hand on the firewall, and passed traffic, are never reported.
 

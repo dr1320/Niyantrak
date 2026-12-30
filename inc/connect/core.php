@@ -380,7 +380,7 @@ if (!function_exists('connect_http')) {
             CURLOPT_SSL_VERIFYHOST => 2,
             CURLOPT_SSLVERSION => CURL_SSLVERSION_TLSv1_2,
             CURLOPT_HTTPHEADER => $headers,
-            CURLOPT_USERAGENT => 'OPNManager-Agit8orConnect/1',
+            CURLOPT_USERAGENT => 'Niyantrak-Agit8orConnect/1',
             CURLOPT_CERTINFO => true,   // the peer certificate's expiry, shown as connection health (3.138.0)
             CURLOPT_HEADERFUNCTION => function ($ch, $line) use (&$hdrs) {
                 $kv = explode(':', $line, 2);
@@ -542,7 +542,7 @@ if (!function_exists('connect_discovery_document')) {
             ],
             'capabilities' => $caps,
             'events' => CONNECT_INBOUND_EVENTS,
-            'tenant_model' => ['name' => 'customer', 'description' => 'One OPNManager installation serves one MSP. A tenant is one of its customers (ids "cust-<number>"); only customers an administrator granted to the connection are reachable.'],
+            'tenant_model' => ['name' => 'customer', 'description' => 'One Niyantrak installation serves one MSP. A tenant is one of its customers (ids "cust-<number>"); only customers an administrator granted to the connection are reachable.'],
             'security' => ['token_auth' => ['private_key_jwt'], 'token_type' => 'DPoP', 'alg' => ['EdDSA'],
                            'access_token_max_lifetime' => 300, 'webhook_signature' => 'ed25519'],
             'msp' => ['single_msp_installation' => true],

@@ -448,7 +448,7 @@ if (!function_exists('vpn_hm_peers')) {
     function vpn_hm_client_config(array $inst, array $v, string $private, string $psk, array $allowed): string
     {
         $host = filter_var($v['endpoint'], FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) ? '[' . $v['endpoint'] . ']' : $v['endpoint'];
-        $lines = ['[Interface]', '# ' . $v['name'] . ' (OPNManager)', 'PrivateKey = ' . $private, 'Address = ' . $v['address'] . '/32'];
+        $lines = ['[Interface]', '# ' . $v['name'] . ' (Niyantrak)', 'PrivateKey = ' . $private, 'Address = ' . $v['address'] . '/32'];
         if ($v['dns']) {
             $lines[] = 'DNS = ' . implode(', ', $v['dns']);
         }

@@ -1,6 +1,6 @@
 # VPN Manager
 
-Creating and changing VPNs from OPNManager. Everything starts on a firewall's **VPN** tab, which shows the
+Creating and changing VPNs from Niyantrak. Everything starts on a firewall's **VPN** tab, which shows the
 firewall's tunnels and, below them, the VPN Manager's tools.
 
 | Increment | Status |
@@ -15,7 +15,7 @@ firewall's tunnels and, below them, the VPN Manager's tools.
 
 The VPN Manager does not write to firewalls itself. Every change follows the same steps:
 
-1. It is recorded in OPNManager.
+1. It is recorded in Niyantrak.
 2. It becomes a **new published revision** of the firewall's own policy template, named
    `VPN remote access: firewall #<id>` and marked managed by the VPN Manager.
 3. A **deployment** is planned for that firewall only.
@@ -77,7 +77,7 @@ Remote access is **OPNsense only**; pfSense is refused with the reason.
 
 ### Clients
 
-- **Add.** Give a name and, optionally, who the client belongs to. OPNManager then:
+- **Add.** Give a name and, optionally, who the client belongs to. Niyantrak then:
   - generates the client's keys and a preshared key;
   - takes the next free address;
   - shows the configuration file and a QR code (for the WireGuard phone apps) **once**.
@@ -238,7 +238,7 @@ Limits:
 
 1. Pick a firewall. Only firewalls in your customer scope are listed.
 2. Pick the VPN. Since 3.127.0 every VPN configured on the firewall is listed, by type (WireGuard, OpenVPN,
-   IPsec IKEv2; `inc/vpn/wizard.php`): OPNManager's remote-access servers and WireGuard instances set up on the
+   IPsec IKEv2; `inc/vpn/wizard.php`): Niyantrak's remote-access servers and WireGuard instances set up on the
    firewall are marked *Add a client*; site-to-site links, OpenVPN and IPsec servers set up on the firewall, disabled
    instances and instances without a key in the backup are listed with the reason no client is added to them here. A
    type with nothing configured says *Not configured on this firewall yet* and links to the firewall's VPN tab, where
@@ -254,7 +254,7 @@ macOS and iOS, strongSwan on Android and strongSwan or NetworkManager-strongswan
 ### WireGuard set up on the firewall (3.127.0)
 
 Step 2 also offers WireGuard instances that were made by hand on the firewall (read from its newest backup),
-labelled *Set up on the firewall*. Left out: disabled instances, OPNManager's own, and site-to-site instances (every
+labelled *Set up on the firewall*. Left out: disabled instances, Niyantrak's own, and site-to-site instances (every
 peer has an endpoint); when only a site-to-site instance exists, the page says so.
 
 Step 3 asks for a name (OPNsense's mask: no spaces), the tunnel address (the next free address in the instance's
@@ -302,7 +302,7 @@ firewall yet: both maintainer firewalls have no OpenVPN or IPsec remote access.
 Set up on a firewall's **VPN** tab, under *Remote access (OpenVPN)*, beside WireGuard. Use it when devices or
 policies need OpenVPN, or when people should also sign in with a user name, a password and a one-time code.
 
-### What OPNManager creates
+### What Niyantrak creates
 
 | On the firewall | Where in the configuration |
 |---|---|
@@ -313,7 +313,7 @@ policies need OpenVPN, or when people should also sign in with a user name, a pa
 | A block for every revoked or reissued certificate | `OPNsense/OpenVPN/Overwrites` (client-specific override, *block*) |
 | The networks clients may reach, and two rules (the WAN port; the OpenVPN group to those networks) | alias and filter rules |
 
-- **The CA's private key stays in OPNManager, encrypted.** It signs client certificates here; the firewall only
+- **The CA's private key stays in Niyantrak, encrypted.** It signs client certificates here; the firewall only
   needs the CA certificate to check them.
 - **Placement.** OPNsense's empty `<ca/>` placeholder is replaced. Other CAs, certificates, instances and overrides
   are only read, to avoid port, network and identifier collisions.
@@ -323,7 +323,7 @@ policies need OpenVPN, or when people should also sign in with a user name, a pa
 - **Adding a client** shows a `.ovpn` profile **once**, with the CA, certificate, private key and tls-crypt key
   inline. The private key is never stored or logged.
 - **An optional expiry date** becomes the certificate's end of validity, so the server enforces it even if
-  OPNManager is unreachable.
+  Niyantrak is unreachable.
 - **Optional second sign-in step.** Tick one or more authentication servers configured on the firewall: LDAP or
   Active Directory, RADIUS (for example Entra ID through NPS), or a one-time-password server for MFA. Clients then
   also enter a user name and password. The certificate is always required.
@@ -345,10 +345,10 @@ until it is validated on a real device.
 ## IPsec site to site (3.102.0)
 
 Set up on a firewall's **VPN** tab, under *Site-to-site links (IPsec)*. Use it to connect two OPNsense firewalls when
-IPsec is required, or to connect one managed firewall to a device outside OPNManager: a cloud VPN gateway, a
+IPsec is required, or to connect one managed firewall to a device outside Niyantrak: a cloud VPN gateway, a
 partner's router, another vendor's firewall.
 
-1. Choose the other side: another verified OPNsense firewall in your scope, or *a device outside OPNManager*.
+1. Choose the other side: another verified OPNsense firewall in your scope, or *a device outside Niyantrak*.
 2. Check the suggested settings (both endpoints and both sites' networks, from the latest backups) and pick an
    encryption set:
    - **Modern**: IKEv2, AES-256-GCM, Curve25519 (`aes256gcm16-sha256-x25519` / `aes256gcm16-x25519`);
@@ -374,9 +374,9 @@ race each other. Towards an outside device the managed side always starts it.
 
 ### The key
 
-The key (32 random bytes, 43 characters) is generated by OPNManager and stored encrypted. For a device outside OPNManager it is shown
+The key (32 random bytes, 43 characters) is generated by Niyantrak and stored encrypted. For a device outside Niyantrak it is shown
 **once**, with the settings to enter on that device (its identity, the endpoints, the networks and the proposals);
-the page is not cached. Removing the link deletes exactly the objects OPNManager created.
+the page is not cached. Removing the link deletes exactly the objects Niyantrak created.
 
 ### What stops a plan
 
@@ -429,7 +429,7 @@ approval, apply with backup and rollback). None has been run on a real firewall 
   (profile shown once); per-link CA, tls-crypt, p2p /30, routes both ways. UDP and IPv4 only; not yet drawn by the
   designer or topology pages.
 - **Editing hand-made WireGuard peers**: enabled, name, allowed IPs, endpoint and keepalive of a peer made by hand on
-  the firewall. Keys are never touched; OPNManager's own peers are excluded. Hand-made IPsec and OpenVPN tunnels are
+  the firewall. Keys are never touched; Niyantrak's own peers are excluded. Hand-made IPsec and OpenVPN tunnels are
   edited from their own section (below, roadmap `vpn.hand_made_other`).
 
 IPsec site-to-site links now write their own WAN rules for IKE and NAT-T and force UDP encapsulation: OPNsense's
@@ -440,8 +440,8 @@ automatic IPsec WAN rules do not cover Swanctl connections.
 
 Roadmap `vpn.hand_made_other`. The firewall's **VPN** tab lists the IPsec tunnels and OpenVPN instances that were set
 up by hand on the firewall, read from its newest configuration backup, with an **Edit** action for users with
-`vpn.configure` (customer scope applies, as everywhere). OPNManager's own tunnels (deterministic version-5 uuids) are
-not listed; they change from their own sections. OPNManager never writes the legacy sections, so every legacy tunnel
+`vpn.configure` (customer scope applies, as everywhere). Niyantrak's own tunnels (deterministic version-5 uuids) are
+not listed; they change from their own sections. Niyantrak never writes the legacy sections, so every legacy tunnel
 there counts as hand-made.
 
 | Found in the backup | What can be edited |
@@ -453,7 +453,7 @@ there counts as hand-made.
 
 Never changed: identities, authentication methods, proposals, certificates and certificate authorities, OpenVPN
 static keys, listen ports and protocols (a hand-made tunnel usually has a hand-made WAN rule for its port, which
-OPNManager would not move with it), other tunnels, rules and aliases.
+Niyantrak would not move with it), other tunnels, rules and aliases.
 
 ### How an edit is made
 
@@ -468,7 +468,7 @@ OPNManager would not move with it), other tunnels, rules and aliases.
 
 ### What stops an edit
 
-At plan time the planner refuses when the tunnel is no longer in the backup, was created by OPNManager, belongs to
+At plan time the planner refuses when the tunnel is no longer in the backup, was created by Niyantrak, belongs to
 another firewall, or when what identifies it changed after the edit was made (IPsec: identities, authentication,
 the set of children or phase 2 entries; OpenVPN: role, certificate and CA references, static key, vpnid). A network
 that is added is blocked when it is a default route, overlaps one of this firewall's interface networks, overlaps a

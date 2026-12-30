@@ -97,7 +97,7 @@ $password = $argv[3] ?? '';
 $interactive = ($username === '' || $password === '');
 
 if ($interactive) {
-    fwrite(STDOUT, "OPNManager - create administrator account\n\n");
+    fwrite(STDOUT, "Niyantrak - create administrator account\n\n");
     $username = prompt('Username: ');
     $email    = prompt('Email:    ');
     $password = prompt('Password: ', true);
@@ -145,4 +145,4 @@ exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/build_user_do
 fwrite(STDOUT, $rc === 0
     ? "Built the in-app User Guide.\n"
     : "Could not build the in-app User Guide (run php scripts/build_user_documentation.php --apply):\n  " . implode("\n  ", array_slice($out, -3)) . "\n");
-fwrite(STDOUT, "You can now sign in at your OPNManager URL.\n");
+fwrite(STDOUT, "You can now sign in at your Niyantrak URL.\n");

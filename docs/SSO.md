@@ -1,6 +1,6 @@
 # Single sign-on (OpenID Connect, LDAP, SAML)
 
-OPNManager can sign users in through one OpenID Connect identity provider (Keycloak, Microsoft Entra ID, Okta,
+Niyantrak can sign users in through one OpenID Connect identity provider (Keycloak, Microsoft Entra ID, Okta,
 Google Workspace, Authentik and similar), one LDAP / Active Directory directory, and one SAML 2.0 identity provider.
 Each method is **off** until an administrator enables it (no settings row = off), and each has its own tab on
 **Settings > Single sign-on** (`sso_settings.php`). LDAP and SAML are described [below](#ldap--active-directory); the
@@ -14,7 +14,7 @@ migration `database/migrations/0073_sso_oidc.sql`. Tests: `tests/sso_oidc_test.p
 1. At the provider, create a confidential OpenID Connect client (authorization code flow) with the redirect URI
    `https://<your manager>/sso_callback.php`. Ask for the scopes `openid email profile`, and for a groups claim if
    you want role mapping.
-2. In OPNManager, open **Settings > Single sign-on** (`sso_settings.php`, administrators only) and enter the issuer
+2. In Niyantrak, open **Settings > Single sign-on** (`sso_settings.php`, administrators only) and enter the issuer
    URL, client id and client secret. The redirect URI defaults to the manager's server URL plus `/sso_callback.php`;
    enter it explicitly if that is not the address users reach.
 3. **Test the saved provider** reads the discovery document and the key set and reports what it found.
@@ -65,7 +65,7 @@ Every outcome is in the audit log: `auth.sso.login` (success and each refusal, w
 
 By default **single sign-on replaces the password, not the second factor.** An account that has local TOTP must
 still enter its code after the provider signs it in, and `require_mfa_for_admins` still sends an administrator
-without TOTP to enrol. Reason: OPNManager cannot see how the provider authenticated the user, and an installation
+without TOTP to enrol. Reason: Niyantrak cannot see how the provider authenticated the user, and an installation
 that required two factors before enabling single sign-on should not silently drop to one.
 
 An administrator can choose **Accept the provider's multi-factor sign-in** (`sso_oidc_mfa_mode = idp_amr`). Then,
@@ -91,9 +91,9 @@ sign-in of that identity is then treated as a first sign-in again.
 - One provider.
 - Claims are read from the ID token only (not the userinfo endpoint); providers that put groups or e-mail only in
   userinfo need to be configured to include them in the ID token.
-- No front- or back-channel logout: signing out of OPNManager does not sign out of the provider, and the other way
-  round. OPNManager's own idle and absolute session limits apply.
-- Deactivating the account in OPNManager ends its sessions on the next request; disabling it only at the provider
+- No front- or back-channel logout: signing out of Niyantrak does not sign out of the provider, and the other way
+  round. Niyantrak's own idle and absolute session limits apply.
+- Deactivating the account in Niyantrak ends its sessions on the next request; disabling it only at the provider
   does not end a session that already exists.
 - Tested against a simulated provider in CI only; not yet used with a real provider.
 
@@ -146,7 +146,7 @@ searches the base.
 Roadmap item: `security.sso_saml_ldap`. Code: `inc/sso_saml.php`, `inc/sso_accounts.php`, `saml_login.php`,
 `saml_acs.php`, `saml_metadata.php`, `assets/js/saml_relay.js`, the SAML tab of `sso_settings.php`
 (`inc/sso_settings_saml.php`). Tests: `tests/sso_saml_test.php`. Library: `onelogin/php-saml` 4.x with
-`robrichards/xmlseclibs` (Composer). OPNManager does not verify XML signatures itself.
+`robrichards/xmlseclibs` (Composer). Niyantrak does not verify XML signatures itself.
 
 ## Setting it up
 
@@ -195,7 +195,7 @@ count toward a per-address lockout, as for OpenID Connect.
 
 `robrichards/xmlseclibs` before 5.0.3 parses an `RSAKeyValue` from a signature's `KeyInfo` with no size limit
 (unauthenticated CPU exhaustion, reported 2026-12-26). The fix exists only in xmlseclibs 5.0.3, which needs PHP 8.3 and
-which php-saml 4.x does not support yet; OPNManager still supports PHP 8.1. So version 4.0.2 is installed and the
+which php-saml 4.x does not support yet; Niyantrak still supports PHP 8.1. So version 4.0.2 is installed and the
 advisory is a recorded exception (owner agit8or1, expires 2027-01-26; `composer.json` `audit.ignore`,
 `osv-scanner.toml`, the dependency review in CI, docs/CODE_ASSURANCE.md). It is not reachable: before php-saml runs,
 `sso_saml_keyinfo_error()` refuses any response whose `KeyInfo` holds anything but a `KeyName` or `X509Data` whose

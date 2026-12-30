@@ -1,10 +1,10 @@
 # Agit8or Connect: connected applications (Clientst0r)
 
-Added in 3.86.0; synchronisation, Quick Connect (as initiator), routing templates and mapping suggestions in 3.87.0. OPNManager can pair with another application over **Agit8or Connect** (`agit8or-connect/1`,
+Added in 3.86.0; synchronisation, Quick Connect (as initiator), routing templates and mapping suggestions in 3.87.0. Niyantrak can pair with another application over **Agit8or Connect** (`agit8or-connect/1`,
 revision 1.1) and exchange signed events with it. The first peer is **Clientst0r**, using the integration profile
-`opnmgr-clientst0r/1`: OPNManager sends its incidents as alerts, and Clientst0r sends ticket status back.
+`opnmgr-clientst0r/1`: Niyantrak sends its incidents as alerts, and Clientst0r sends ticket status back.
 
-**Status: preview.** The Agit8or Connect protocol has not been independently security-reviewed. OPNManager's
+**Status: preview.** The Agit8or Connect protocol has not been independently security-reviewed. Niyantrak's
 implementation is tested against a simulated Clientst0r built from the same SDK (`tests/agit8or_connect_test.php`).
 It has **not** yet been run against a real Clientst0r installation.
 
@@ -14,18 +14,18 @@ Specifications: [agit8or-connect](https://github.com/agit8or1/agit8or-connect) (
 upstream `tools/host_kit.py` are vendored in `lib/agit8or-connect/` and pinned by hash (`PIN.json`; update with
 `scripts/update_agit8or_connect.sh`, which regenerates the kit and refuses a kit whose PHP sources differ from the SDK).
 
-**ClientSt0r is the hub (3.138.0).** rem0te, OPNManager and St0r each connect directly to ClientSt0r; none of them
-needs a connection to another. The kit's `host.json` lists ClientSt0r as OPNManager's only allowed peer, and that is
+**ClientSt0r is the hub (3.138.0).** rem0te, Niyantrak and St0r each connect directly to ClientSt0r; none of them
+needs a connection to another. The kit's `host.json` lists ClientSt0r as Niyantrak's only allowed peer, and that is
 enforced when pairing in either role (code flow and Quick Connect), when approving, on every authenticated call and
 on every received event. Connected Applications lists only ClientSt0r. Existing connections to ClientSt0r are
-unchanged; OPNManager never had a connection to any other application.
+unchanged; Niyantrak never had a connection to any other application.
 
 ## What works today
 
 | Area | Status |
 |---|---|
 | Pairing, code flow, both directions, SAS comparison, both administrators approve | implemented (3.86.0) |
-| **Quick Connect**, OPNManager as initiator: sign in to Clientst0r and approve there, return, compare the SAS | implemented (3.87.0). OPNManager is **not** a Quick Connect responder; a peer starting the pairing uses a pairing code |
+| **Quick Connect**, Niyantrak as initiator: sign in to Clientst0r and approve there, return, compare the SAS | implemented (3.87.0). Niyantrak is **not** a Quick Connect responder; a peer starting the pairing uses a pairing code |
 | Customer mapping with suggestions (the peer's own grants, earlier mappings, exact/normalised names, customer codes), confidence and reason shown, ambiguous matches never suggested, always confirmed | implemented (3.87.0) |
 | Tokens (`private_key_jwt` + DPoP), endorsed JWKS, peer key refresh, Test connection | implemented |
 | Alerts (`alert.*`, `opnmgr.alert/1`) through the existing routing, outbox, retries and maintenance suppression | implemented |
@@ -50,17 +50,17 @@ unchanged; OPNManager never had a connection to any other application.
 3. **Turn on** Agit8or Connect: *Connected Applications* (sidebar) → **Turn on Agit8or Connect**. Optionally enter the
    public address peers should use, if it is not the manager's configured URL.
 4. **Pair with Clientst0r**, one of three ways:
-   - **Quick Connect (from OPNManager):** choose **Quick Connect**, enter Clientst0r's address and this server's
+   - **Quick Connect (from Niyantrak):** choose **Quick Connect**, enter Clientst0r's address and this server's
      outbound address as Clientst0r sees it (for example `203.0.113.10/32`). You are sent to Clientst0r to sign in and
      approve, then brought back here.
-   - **From OPNManager:** in Clientst0r, create a pairing code under *Administration › Integrations › Connected
-     Applications*. In OPNManager, choose **Connect Clientst0r**, enter Clientst0r's address and the code, and pick
+   - **From Niyantrak:** in Clientst0r, create a pairing code under *Administration › Integrations › Connected
+     Applications*. In Niyantrak, choose **Connect Clientst0r**, enter Clientst0r's address and the code, and pick
      the customers to offer for mapping. Their names are shown to the Clientst0r administrator.
-   - **From Clientst0r:** in OPNManager choose **Create a pairing code** and enter it, with OPNManager's address, in
+   - **From Clientst0r:** in Niyantrak choose **Create a pairing code** and enter it, with Niyantrak's address, in
      Clientst0r. The code is valid for 10 minutes and works once.
 5. **Compare the 8-digit code** both screens show. Approve on both sides only if they match.
 6. **Approve here:** choose what Clientst0r may do here (only `events:publish` for ticket events is offered) and map
-   customers: for each OPNManager customer, enter Clientst0r's id for it (suggested when the names match exactly).
+   customers: for each Niyantrak customer, enter Clientst0r's id for it (suggested when the names match exactly).
    Leave a customer empty to keep it unreachable.
 7. **Test connection.** All five checks should pass.
 8. **Route alerts:** on the connection, pick a starter template (Critical events only, Standard MSP monitoring,
@@ -68,7 +68,7 @@ unchanged; OPNManager never had a connection to any other application.
    *Integrations › Routing* to the destination `Connect: Clientst0r #<id>`. Nothing is sent without a rule.
 9. **Synchronisation (optional):** on the connection, tick what to send. Inventory, health, VPN, posture and drift
    are each off by default, and only kinds Clientst0r accepts can be sent. Hardware model and serial number need their
-   own opt-in; OPNManager does not collect them yet, so they would be sent as unknown.
+   own opt-in; Niyantrak does not collect them yet, so they would be sent as unknown.
 10. **Send test alert** to check delivery end to end. It goes to the first customer Clientst0r granted.
 
 ## Customer sync (customer-directory/1, 3.138.0)
@@ -89,21 +89,21 @@ Rules the implementation enforces:
 - **Customer creation, linking and operational access are separate decisions.** Importing or linking a company never
   creates a tenant grant: which customers' alerts, tickets and synchronised state travel is still decided under
   customer mapping on Connected Applications.
-- **Never merged by name.** OPNManager customer names are unique, so a second company with an existing name cannot be
+- **Never merged by name.** Niyantrak customer names are unique, so a second company with an existing name cannot be
   created: link it to the right local customer or skip it. Two hub companies with the same name stay two companies.
 - **Stable links** keyed by the SDK digest of (operator, connection, peer installation, remote customer ID), unique in
   the database. Retries, repeated imports and two administrators committing the same decision cannot create a second
   company: each decision runs in its own transaction that locks the connection and re-reads the link, the SDK review
   digest detects a stale preview, imports on a connection are serialised, and a stale or clashing decision is rolled
   back and reported as a conflict.
-- **ClientSt0r is the name authority by default.** Set a linked customer's authority to OPNManager to keep its local
+- **ClientSt0r is the name authority by default.** Set a linked customer's authority to Niyantrak to keep its local
   name; it may then be offered back to the hub (reverse synchronisation for that customer only). A company imported
   from the hub with the hub as authority cannot be offered back to it, so updates cannot loop.
 - **Nothing propagates automatically:** no deletions, merges or permission changes. A company missing from the hub's
   directory is reported, never removed. A scheduled preview never applies anything.
 - **Security:** the directory is served and fetched with the same HTTPS, DPoP-bound tokens, source checks, replay
   protection and live authorisation as other calls, with `Cache-Control: no-store` and no redirects. The hub reads
-  OPNManager's directory only with the negotiated extension and the `customers:discover` grant, which is unticked by
+  Niyantrak's directory only with the negotiated extension and the `customers:discover` grant, which is unticked by
   default at approval and can be granted or withdrawn on the Populate step. Suspended or revoked connections pause.
   Only identifiers and display names are exchanged: no contacts, notes, credentials or billing data. Run history
   keeps counts, never names.
@@ -135,10 +135,10 @@ Rules the implementation enforces:
 
 ## What is synchronised (opnmgr-clientst0r/1)
 
-Only members the published schemas declare are sent; anything OPNManager does not know is sent as unknown (null).
+Only members the published schemas declare are sent; anything Niyantrak does not know is sent as unknown (null).
 Since 3.138.0, health carries the CPU percentage (latest reading within 15 minutes), inventory the assigned security
 profile's name, and posture the exposure risk score and management exposure (from an exposure assessment at most two
-days old and not low-confidence). IP reputation, GeoIP and DNS protection stay unknown: OPNManager cannot yet prove
+days old and not low-confidence). IP reputation, GeoIP and DNS protection stay unknown: Niyantrak cannot yet prove
 they are active on the firewall. Health and VPN state are coalesced (at most every N minutes per connection, default
 5, unless connectivity changes), with a full reconciliation every N hours (default 24). Monitoring never waits for
 ClientSt0r: synchronisation runs in its own job and a failed send only leaves the newest state pending.
@@ -146,7 +146,7 @@ ClientSt0r: synchronisation runs in its own job and a failed send only leaves th
 ## Upstream contract work
 
 Sites, contacts, company details, hub asset IDs, extra firewall fields (uptime, interfaces, manufacturer) and
-company/asset links on tickets are **not** in the published contracts, so OPNManager does not send or accept them.
+company/asset links on tickets are **not** in the published contracts, so Niyantrak does not send or accept them.
 They are proposed upstream as additive, negotiated extensions:
 [msp-company/1 (#32)](https://github.com/agit8or1/agit8or-connect/issues/32),
 [msp-site/1 (#33)](https://github.com/agit8or1/agit8or-connect/issues/33),
@@ -157,13 +157,13 @@ They are proposed upstream as additive, negotiated extensions:
 
 ## How customers are protected
 
-- Every event names the customer by the **sender's own id**: OPNManager sends `cust-5`, Clientst0r sends `org-7`. The
+- Every event names the customer by the **sender's own id**: Niyantrak sends `cust-5`, Clientst0r sends `org-7`. The
   receiver accepts it only through its tenant grant for **that** connection. An ungranted or unknown customer is
-  refused (`403 tenant_not_granted`), and OPNManager never accepts its own id as-is.
-- OPNManager sends an alert only for a customer Clientst0r granted to the connection. Unmapped customers are never
+  refused (`403 tenant_not_granted`), and Niyantrak never accepts its own id as-is.
+- Niyantrak sends an alert only for a customer Clientst0r granted to the connection. Unmapped customers are never
   sent, and the connector records the reason.
 - A ticket event can only touch an incident of the customer its tenant resolved to.
-- A Clientst0r ticket being resolved **never** resolves an OPNManager incident or marks a firewall healthy: it is
+- A Clientst0r ticket being resolved **never** resolves an Niyantrak incident or marks a firewall healthy: it is
   recorded as ticket workflow state on the incident. Acknowledgement and assignment from Clientst0r change the
   incident only if you enable them on the connection's destination (Integrations page, inbound settings).
 - Nothing received from Clientst0r triggers a firewall change, reboot, rule change or remote action.
@@ -185,7 +185,7 @@ They are proposed upstream as additive, negotiated extensions:
 - Kill switch: every API call is answered 503 and every connection suspended. Releasing it resumes nothing.
 - Permissions: `connect.view` (operators), and `connect.manage`, `connect.approve`, `connect.map`, `connect.revoke`
   (administrators). Every action is audited (`connect.*`).
-- No `high_risk` or `admin` scopes are offered: OPNManager has no second-administrator approval workflow.
+- No `high_risk` or `admin` scopes are offered: Niyantrak has no second-administrator approval workflow.
 
 ## Troubleshooting
 
@@ -206,8 +206,8 @@ They are proposed upstream as additive, negotiated extensions:
   the customer directory (`tests/connect_directory_test.php` uses simulated hubs).
 - The ClientSt0r central dashboard (applications, rem0te/OPNMGR/St0r associations and health per organization) and the
   rem0te and St0r sides of the customer directory are built in those applications, not here.
-- OPNManager is a Quick Connect initiator only. The CPU figure, risk score, hardware model and serial, and the
-  IP-reputation, GeoIP, DNS-protection and management-exposure controls are sent as unknown: OPNManager does not
+- Niyantrak is a Quick Connect initiator only. The CPU figure, risk score, hardware model and serial, and the
+  IP-reputation, GeoIP, DNS-protection and management-exposure controls are sent as unknown: Niyantrak does not
   measure them yet.
 - One active key per connection. Rotation needs the peer to accept a token request signed with the new key.
 - The bundled catalog is used read-only. Importing a newer catalog release is not yet offered in the interface.

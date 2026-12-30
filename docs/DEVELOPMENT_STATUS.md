@@ -1,6 +1,6 @@
 # How development status is measured
 
-OPNManager publishes three independent progress indicators. They answer different questions and
+Niyantrak publishes three independent progress indicators. They answer different questions and
 are never combined into one percentage:
 
 | Indicator | Question it answers |

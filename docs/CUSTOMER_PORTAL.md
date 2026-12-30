@@ -2,7 +2,7 @@
 
 Roadmap item `msp.tenant_logins`. A narrow, read-only view for an MSP's customers: each customer account sees its own
 firewalls' status, their open alerts and the reports staff chose to publish to it. It is deliberately small so the same
-view can later be served by Clientst0r instead of by OPNManager.
+view can later be served by Clientst0r instead of by Niyantrak.
 
 **Off by default.** Customer accounts cannot sign in until an administrator turns customer logins on (Users >
 Customer logins). The setting is `customer_logins_enabled`; no settings row, or any value but `1`, is off.

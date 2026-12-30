@@ -214,7 +214,7 @@ function generate_alert_email_html($level, $title, $message, $firewall_name = nu
 <body>
     <div class='container'>
         <div class='header'>
-            <h1>{$color['icon']} OPNManager Alert</h1>
+            <h1>{$color['icon']} Niyantrak Alert</h1>
             <p style='margin: 5px 0 0 0; opacity: 0.9;'>$level_display - " . date('Y-m-d H:i:s T') . "</p>
         </div>
         <div class='content'>
@@ -240,11 +240,11 @@ function generate_alert_email_html($level, $title, $message, $firewall_name = nu
                 <a href='https://" . ($_SERVER['HTTP_HOST'] ?? 'opnmgr.local') . "/firewalls.php' class='btn'>View Dashboard</a>
             </p>
             <p style='color: #6c757d; font-size: 14px; margin-top: 30px;'>
-                <em>This is an automated alert from your OPNManager system. You are receiving this because you are an administrator with alert notifications enabled.</em>
+                <em>This is an automated alert from your Niyantrak system. You are receiving this because you are an administrator with alert notifications enabled.</em>
             </p>
         </div>
         <div class='footer'>
-            <p>OPNManager Firewall Management System</p>
+            <p>Niyantrak Firewall Management System</p>
             <p style='margin: 5px 0;'>© " . date('Y') . " - Automated Alert System</p>
         </div>
     </div>

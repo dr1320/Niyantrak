@@ -101,7 +101,7 @@ CSS;
 $content = $style . <<<'HTML'
 
 <div style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); padding: 30px; border-radius: 10px; margin-bottom: 8px;">
-    <h1 style="color: white; margin: 0;">OPNManager User Guide</h1>
+    <h1 style="color: white; margin: 0;">Niyantrak User Guide</h1>
     <p style="color: #e0e7ff; margin: 10px 0 0 0; font-size: 1.15rem;">
         Managing a fleet of OPNsense firewalls &mdash; v{{APP_VERSION}}, agent v{{AGENT_VERSION}}
     </p>
@@ -113,7 +113,7 @@ $content = $style . <<<'HTML'
 
 <h2 class="doc-h">How it works</h2>
 <p>
-    OPNManager does not connect out to your firewalls to poll them. Each firewall runs a
+    Niyantrak does not connect out to your firewalls to poll them. Each firewall runs a
     small <strong>agent</strong> that checks in over HTTPS every two minutes, reports its
     health, and collects any commands waiting for it. Nothing needs to be open inbound to
     the firewall for normal operation.
@@ -138,7 +138,7 @@ $content .= figure('fleet-dashboard-dark.png',
         ['x' => 44.0, 'y' => 22.1, 'text' => '<b>Needs attention.</b> Incidents and outages, most severe first. Several of one kind become one row you can expand. Acknowledge an incident here; it still resolves itself when the condition clears.'],
         ['x' => 30.5, 'y' => 41.7, 'text' => '<b>Firewall inventory.</b> Search, filter, sort and page through every firewall. The star makes a firewall a favourite; the dashboard filters can then show favourites only. Click a row to open the firewall.'],
         ['x' => 85.0, 'y' => 35.0, 'text' => '<b>Locations.</b> Colour and symbol show each firewall\'s state. Click the map before zooming with the scroll wheel; the buttons fit everything, reset, centre on this server, change the style and remember the view.'],
-        ['x' => 85.0, 'y' => 51.5, 'text' => '<b>Security overview.</b> Coverage at a glance. <em>Not measured</em> means OPNManager does not collect that yet; it is never shown as zero.'],
+        ['x' => 85.0, 'y' => 51.5, 'text' => '<b>Security overview.</b> Coverage at a glance. <em>Not measured</em> means Niyantrak does not collect that yet; it is never shown as zero.'],
     ]
 );
 $content .= '<p>The full guide, including templates for each role, wallboard mode and how to add widgets, is in <code>docs/DASHBOARD.md</code>.</p>';

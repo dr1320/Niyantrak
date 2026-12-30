@@ -1,6 +1,6 @@
-# PHP security of the OPNManager server
+# PHP security of the Niyantrak server
 
-Since 3.141.0 OPNManager checks the PHP it runs on, says plainly whether it is patched, and can install PHP security
+Since 3.141.0 Niyantrak checks the PHP it runs on, says plainly whether it is patched, and can install PHP security
 updates through a root-only command. Roadmap item `security.php_runtime`.
 
 ## Status
@@ -47,7 +47,7 @@ Updating it when PHP or a distribution publishes a security release:
 1. Read the official advisory (php.net news and ChangeLog, the distribution's notice, e.g. a USN).
 2. Raise `upstream.<branch>.minimum` and each affected `distributions.ubuntu.releases.<release>.minimum`; add the
    advisory (id, date, severity, URLs, CVEs) and point the entries at it; update `reviewed_at`.
-3. Run `php tests/php_security_test.php` and release a new OPNManager version.
+3. Run `php tests/php_security_test.php` and release a new Niyantrak version.
 
 A baseline older than `review_interval_days` (45) is reported yellow, so a forgotten review shows up.
 
@@ -67,7 +67,7 @@ sudo opnmgr-php-remediate --check     # the verdict only
 
 `/usr/local/sbin/opnmgr-php-remediate` (from `deploy/opnmgr-php-remediate`, root:root 0755) takes no package names,
 versions, URLs or repositories. It upgrades the PHP packages already installed for the branch PHP-FPM uses, plus the
-extension packages OPNManager needs, from the repositories APT already trusts:
+extension packages Niyantrak needs, from the repositories APT already trusts:
 
 - refuses held packages (it prints the `apt-mark unhold` command; the hold is your decision) and an APT configuration
   that accepts unsigned repositories;
@@ -104,7 +104,7 @@ is parsed for these two keys, never sourced.
 | `scripts/deploy.sh` | The same preflight with the checkout's checker; red stops the deploy (`OPNMGR_DEPLOY_ALLOW_VULNERABLE_PHP=1` overrides it for an emergency rollback, and says so). After the sync the deployed checker stores the result. |
 | Daily, 03:40 (`deploy/opnmanager.cron`, www-data) | `php_security_check.php --cron`: refresh php.net data, evaluate, store, audit and notify on a change. |
 
-A blocked OPNManager update never blocks the PHP fix: `opnmgr-php-remediate` does not depend on the application
+A blocked Niyantrak update never blocks the PHP fix: `opnmgr-php-remediate` does not depend on the application
 version.
 
 **First upgrade to 3.141.0.** An update started from an earlier release runs that release's updater: it has no PHP
@@ -133,13 +133,13 @@ Checked against the CVEs fixed by PHP 8.2.37 / 8.3.38 / 8.4.29 / 8.5.14 / 8.6.1 
 
 - **MySQLnd gb18030 escaping bypass (CVE-2026-151070):** every connection uses `charset=utf8mb4` in the DSN and native
   prepared statements (`PDO::ATTR_EMULATE_PREPARES => false`); there is no mysqli use. Not exploitable through
-  OPNManager's queries, and the PHP update is still required.
+  Niyantrak's queries, and the PHP update is still required.
 - **Shell escaping with legacy charsets (CVE-2026-128988):** the code never calls `setlocale()`; PHP-FPM and the CLI run
   with `default_charset = UTF-8`, and the checker's own commands run with `LC_ALL=C` and without a shell.
 - **FPM sample status page XSS (CVE-2026-150387):** no pool sets `pm.status_path` or `ping.path`, and nginx routes no
   status location; the checker reports either if it appears.
 - **Temporary files of aborted requests (CVE-2024-8928):** fixed only by the PHP update.
-- Other items (Apache SAPI, OPcache/JIT, SOAP, DateTimeZone, PDO_Firebird) concern code OPNManager does not run or are
+- Other items (Apache SAPI, OPcache/JIT, SOAP, DateTimeZone, PDO_Firebird) concern code Niyantrak does not run or are
   fixed only by the update.
 
 No application-level workaround replaces the PHP update; a WAF does not either.

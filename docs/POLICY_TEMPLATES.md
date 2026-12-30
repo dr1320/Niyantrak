@@ -22,10 +22,10 @@ owner's agreement) found two faults:
   on-device recovery timer died after 5 minutes and the firewall never reverted
   on its own. Agents 1.9.1 / 1.0.1 use `timeout --foreground`; the apply is
   gated on them (`policy_agent_apply_ready()`).
-- A legacy OPNManager start hook on that firewall (`99-opnmanager-ssh`, from
+- A legacy Niyantrak start hook on that firewall (`99-opnmanager-ssh`, from
   2026-02) loaded one SSH rule with `pfctl -f`, which replaces the whole
   ruleset and NAT. The full reload after the install set it off. Nothing in
-  OPNManager installs it any more; never load rules with `pfctl -f`.
+  Niyantrak installs it any more; never load rules with `pfctl -f`.
 
 ## Model
 
@@ -179,7 +179,7 @@ Each deployment goes through these steps:
     `OPNMGR_MGR_T<template id>`) to the firewall itself. It is evaluated before
     every block rule the template adds, so the manager's SSH, GUI and tunnel
     access survive a rule that the check above failed to recognise. Rules made
-    outside OPNManager, above its managed block, are not covered.
+    outside Niyantrak, above its managed block, are not covered.
     *Why there is no outbound guard any more:* until 3.145.0 a second rule,
     `opnmgr_mgmt_guard__out` (floating, quick, from the firewall itself to the
     manager), was added too. On an OPNsense 26.7 firewall (push #8, 2026-12-22)

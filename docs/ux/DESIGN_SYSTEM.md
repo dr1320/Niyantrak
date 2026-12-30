@@ -1,10 +1,10 @@
 # Design system (MSPZero)
 
-OPNManager uses the **MSPZero shared design system** with ClientSt0r and Rem0te: the same palette, type, spacing,
+Niyantrak uses the **MSPZero shared design system** with ClientSt0r and Rem0te: the same palette, type, spacing,
 navigation conventions and component behaviour. From 3.91.0.
 
 - Specification and tokens: ClientSt0r `docs/ux/SHARED_DESIGN_SYSTEM.md` and `docs/ux/design-tokens.json`
-  (v1.0.0). OPNManager keeps a copy of the token file in [design-tokens.json](design-tokens.json); update it from
+  (v1.0.0). Niyantrak keeps a copy of the token file in [design-tokens.json](design-tokens.json); update it from
   ClientSt0r, never edit it here.
 - Shell reference: Rem0te's shipped navigation (`docs/NAVIGATION_ARCHITECTURE.md`, `docs/UI_DESIGN_SYSTEM.md`).
 - Showcase: *Administration › Design system* (`/ui_showcase.php`, administrators): every component in the current

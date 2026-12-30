@@ -91,7 +91,7 @@ Validation (server side, against the configuration being planned): interfaces an
 aliases that exist (a port alias only for ports), `any`, `(self)`, `<if>` and `<if>ip`, IP addresses and
 network-aligned networks of the rule's IP version, ports 1-65535 and ranges, ports only with TCP/UDP, ICMP only
 on IPv4 and IPv6-ICMP only on IPv6, printable descriptions without the `[opnmgr:` marker. A value the rule already
-has is kept as it is. Rules an OPNManager template manages are not editable here. The form carries a fingerprint
+has is kept as it is. Rules an Niyantrak template manages are not editable here. The form carries a fingerprint
 of the rule; a rule that changed in a newer backup is refused, and at plan time a rule whose other options
 changed is refused.
 

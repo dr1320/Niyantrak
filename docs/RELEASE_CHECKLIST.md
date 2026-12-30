@@ -1,6 +1,6 @@
 # Release checklist
 
-What a release of OPNManager must satisfy. The targets come from
+What a release of Niyantrak must satisfy. The targets come from
 [ENGINEERING_STANDARDS.md](ENGINEERING_STANDARDS.md#release-quality-targets); the working rules from
 [AGENTS.md](../AGENTS.md).
 

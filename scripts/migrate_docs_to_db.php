@@ -11,11 +11,11 @@ require_once __DIR__ . '/../inc/bootstrap_agent.php';
 
 // Extract content from about.php
 $aboutContent = <<<'HTML'
-<h2>About OPNManager v2.2.3</h2>
+<h2>About Niyantrak v2.2.3</h2>
 <p class="lead">Centralized management platform for OPNsense firewalls with secure SSH tunnel proxy capabilities.</p>
 
 <h3>System Architecture</h3>
-<p>OPNManager uses a dual-agent system to provide secure, NAT-friendly firewall management:</p>
+<p>Niyantrak uses a dual-agent system to provide secure, NAT-friendly firewall management:</p>
 <ul>
     <li><strong>Primary Agent (opnagent.py):</strong> Handles system monitoring, command execution, and backup operations</li>
     <li><strong>Tunnel Agent (tunnel_agent.py):</strong> Maintains persistent SSH reverse tunnels for web UI proxy access</li>
@@ -32,12 +32,12 @@ $aboutContent = <<<'HTML'
 </ul>
 
 <h3>Security</h3>
-<p>All communication is secured using SSH tunnels and certificate-based authentication. No firewall credentials are stored on the OPNManager server.</p>
+<p>All communication is secured using SSH tunnels and certificate-based authentication. No firewall credentials are stored on the Niyantrak server.</p>
 HTML;
 
 $documentationContent = <<<'HTML'
-<h2>OPNManager Documentation</h2>
-<p class="lead">Complete guide to using OPNManager for centralized firewall management.</p>
+<h2>Niyantrak Documentation</h2>
+<p class="lead">Complete guide to using Niyantrak for centralized firewall management.</p>
 
 <h3>Getting Started</h3>
 <ol>
@@ -70,7 +70,7 @@ $documentationContent = <<<'HTML'
 <h4>Firewall Shows Offline</h4>
 <ul>
     <li>Check if opnagent.py service is running</li>
-    <li>Verify network connectivity from firewall to OPNManager</li>
+    <li>Verify network connectivity from firewall to Niyantrak</li>
     <li>Check SSH key authentication</li>
 </ul>
 
@@ -83,7 +83,7 @@ $documentationContent = <<<'HTML'
 HTML;
 
 $featuresContent = <<<'HTML'
-<h2>OPNManager Features</h2>
+<h2>Niyantrak Features</h2>
 <p class="lead">Comprehensive feature set for enterprise firewall management.</p>
 
 <h3>Core Features</h3>
@@ -111,7 +111,7 @@ $featuresContent = <<<'HTML'
 <h3>SSH Tunnel Proxy System</h3>
 <p>Industry-leading NAT-friendly firewall access:</p>
 <ul>
-    <li><strong>Reverse SSH Tunnels:</strong> Firewalls initiate connections to OPNManager</li>
+    <li><strong>Reverse SSH Tunnels:</strong> Firewalls initiate connections to Niyantrak</li>
     <li><strong>Automatic Reconnection:</strong> Resilient to network interruptions</li>
     <li><strong>Session Management:</strong> 10-second idle detection prevents zombie connections</li>
     <li><strong>Nginx Integration:</strong> High-performance proxy with SSL/TLS termination</li>
@@ -153,7 +153,7 @@ HTML;
 
 $standardsContent = <<<'HTML'
 <h2>Development Standards</h2>
-<p class="lead">Guidelines and best practices for OPNManager development.</p>
+<p class="lead">Guidelines and best practices for Niyantrak development.</p>
 
 <h3>Code Standards</h3>
 <h4>PHP</h4>
@@ -231,7 +231,7 @@ HTML;
 $pages = [
     [
         'page_key' => 'about',
-        'title' => 'About OPNManager',
+        'title' => 'About Niyantrak',
         'content' => $aboutContent,
         'category' => 'general',
         'display_order' => 1

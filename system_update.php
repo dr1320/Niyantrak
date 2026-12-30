@@ -15,8 +15,8 @@ $commit_log = [];
 $local_commit = 'unknown';
 
 // GitHub configuration
-$github_repo = env('GITHUB_REPO', 'OPNMGR'); // case-sensitive: github.com/agit8or1/OPNMGR
-$github_username = env('GITHUB_USERNAME', 'agit8or1');
+$github_repo = env('GITHUB_REPO', 'Niyantrak'); // case-sensitive: github.com/dr1320/Niyantrak
+$github_username = env('GITHUB_USERNAME', 'dr1320');
 // REMOVED: GITHUB_PAT - No longer needed for public repo checks
 
 require_once __DIR__ . '/inc/system_update.php';

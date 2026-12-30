@@ -31,7 +31,7 @@ if (!function_exists('vpn_openvpn_panel')) {
         }
         if (!$srv) {
             echo '<p class="text-muted small">For people whose devices or policies need OpenVPN, or who should also sign in with a user name, '
-               . 'password and one-time code. OPNManager creates the certificate authority, the server, the firewall rules and each '
+               . 'password and one-time code. Niyantrak creates the certificate authority, the server, the firewall rules and each '
                . 'person\'s profile; every change is planned against the latest backup and applied only after approval.</p>';
             if (!$can) {
                 echo '<p class="small mb-0">Ask an administrator or technician to set it up.</p></section>';

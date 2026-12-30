@@ -43,7 +43,7 @@ require_once __DIR__ . '/inc/header.php';
                     Give us a star on GitHub! It helps increase visibility and shows other users this project is valuable.
                 </p>
                 <div class="text-center">
-                    <a href="https://github.com/agit8or1/OPNMGR" target="_blank" class="btn btn-support">
+                    <a href="https://github.com/dr1320/Niyantrak" target="_blank" class="btn btn-support">
                         <i class="fab fa-github me-2"></i>Star on GitHub
                     </a>
                 </div>

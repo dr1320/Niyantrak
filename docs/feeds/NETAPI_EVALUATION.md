@@ -1,6 +1,6 @@
 # NetAPI compromised-IP feed: evaluation (issue #102)
 
-Issue [#102](https://github.com/agit8or1/OPNMGR/issues/102) proposes the NetAPI compromised-IP list as a built-in
+Issue [#102](https://github.com/dr1320/Niyantrak/issues/102) proposes the NetAPI compromised-IP list as a built-in
 threat feed, because the built-in abuse.ch Feodo Tracker feed is empty. This is the evaluation, done on 2026-12-15
 without enabling anything. **Decision: added to the built-in catalog, disabled, with the attribution NetAPI's licence
 requires and stricter staleness defaults than other feeds. Not enabled on any installation, and it does not replace
@@ -39,7 +39,7 @@ The terms of service (effective 2026-11-25) put everything NetAPI publishes with
 redistribution and merging into other block lists are allowed, with credit to NetAPI and an active link to
 `https://netapi.com/compromised-ips/`. The terms disclaim any warranty of accuracy.
 
-How OPNManager meets the attribution requirement:
+How Niyantrak meets the attribution requirement:
 
 - the catalog entry's licence links to `https://netapi.com/compromised-ips/` on the Threat Feeds page (the licence
   column and the feed's details), and its conditions state the requirement;
@@ -50,7 +50,7 @@ Not done, and an operator's call: the firewall alias that IP reputation enforcem
 generically ("Security Center IP reputation") and merges all enabled feeds. An MSP that shows the alias contents to
 its customers, or hands them the list, should credit NetAPI there as well.
 
-## Behaviour in OPNManager's feed engine
+## Behaviour in Niyantrak's feed engine
 
 Checked against `inc/security/feeds.php` and, where marked, fixed in the engine for every feed.
 

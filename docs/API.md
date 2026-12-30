@@ -27,7 +27,7 @@ Each user creates their own tokens on **Profile → API Tokens**:
   write** (scopes `read,write`). Tokens created before write access existed keep `read`;
 - creating a token asks for the account password again and, when two-factor authentication is set up, a current code
   (a code is accepted once);
-- the token is shown **once**, on the page that created it. OPNManager stores only its SHA-256 and its first 12
+- the token is shown **once**, on the page that created it. Niyantrak stores only its SHA-256 and its first 12
   characters (to recognise it in lists). A lost token cannot be recovered: revoke it and create another;
 - tokens look like `opnm_` followed by 43 base64url characters (256 random bits);
 - at most 25 active tokens per user.
@@ -60,7 +60,7 @@ reads are not audited individually; the token's last use is recorded instead.
 ## Making requests
 
 Send the token in the `Authorization` header. Nothing else is accepted: no query-string token, no other header, and
-**no session cookie** — a browser that is signed in to OPNManager has no authority on these routes, so they need no
+**no session cookie** — a browser that is signed in to Niyantrak has no authority on these routes, so they need no
 CSRF protection (and accept no CSRF token in its place).
 
 ```sh

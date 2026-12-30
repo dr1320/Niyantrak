@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Regenerate database/schema.sql from a live OPNManager database.
+# Regenerate database/schema.sql from a live Niyantrak database.
 #
 # The published schema contains table structure for every table plus the small
 # amount of static reference data the application needs to boot (the agent
@@ -80,9 +80,9 @@ APP_VERSION="$(cat "$REPO_ROOT/VERSION" 2>/dev/null || echo 'unknown')"
 {
     cat <<EOF
 -- =============================================================================
--- OPNManager - Database Schema
+-- Niyantrak - Database Schema
 -- =============================================================================
--- Generated from the reference installation for OPNManager v${APP_VERSION}.
+-- Generated from the reference installation for Niyantrak v${APP_VERSION}.
 -- Regenerate with: scripts/generate_schema.sh
 --
 -- This file creates the database, every table, and the static reference data

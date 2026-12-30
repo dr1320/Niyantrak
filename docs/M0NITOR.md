@@ -1,7 +1,7 @@
 # m0nitor connector
 
 [m0nitor](https://github.com/agit8or1/m0nitor) is a self-hosted traffic and security monitor for firewalls
-(NetFlow/IPFIX/sFlow, syslog, IDS). The connector turns its findings into OPNManager incidents on the managed
+(NetFlow/IPFIX/sFlow, syslog, IDS). The connector turns its findings into Niyantrak incidents on the managed
 firewall they belong to, and puts a link to that firewall's view in m0nitor on the firewall page.
 
 Off until configured: nothing happens until an administrator creates a destination of type **m0nitor**, sets up
@@ -23,11 +23,11 @@ Not offered by m0nitor, therefore **not built**:
 * **Pushing inventory to m0nitor.** m0nitor has no API to register firewalls, sites or exporters: its sites live in
   its own database and are edited in its UI (*Settings, Firewalls & sites*); `config.yaml` only seeds a fresh install.
   Its roadmap lists "import firewalls and sites from an OPNsense fleet manager" (`int.fleet-sites`) and API tokens
-  (`int.api-tokens`) as future items. The mapping between the two is therefore kept on the OPNManager side (below).
+  (`int.api-tokens`) as future items. The mapping between the two is therefore kept on the Niyantrak side (below).
 * **A timestamp or nonce in the webhook.** The signature covers only the body, and the body has no time. See *Replay*.
 * **Finding closure.** m0nitor sends a recovery message only for *health* findings (tunnel down, telemetry stopped,
   and so on). When a security finding is acknowledged or closed in m0nitor, nothing is sent; the incident stays open in
-  OPNManager until someone acknowledges or resolves it here.
+  Niyantrak until someone acknowledges or resolves it here.
 
 ## Setting it up
 

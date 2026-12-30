@@ -1,5 +1,5 @@
 /**
- * Record the OPNManager walkthrough against the isolated demo environment
+ * Record the Niyantrak walkthrough against the isolated demo environment
  * seeded by scripts/demo_fixture.php.
  *
  * Like the screenshot capture this points at a throwaway database of fictitious
@@ -136,7 +136,7 @@ async function clearCaption(page) {
 
   // --- Title -------------------------------------------------------------
   await visit('/dashboard.php', 'title');
-  await caption(page, 'OPNManager',
+  await caption(page, 'Niyantrak',
     'Self-hosted OPNsense fleet management for MSPs and IT teams');
   await sleep(4200);
   await caption(page, 'Every firewall you look after, grouped by customer and site',
@@ -309,8 +309,8 @@ async function clearCaption(page) {
 
   // --- End card ----------------------------------------------------------
   await visit('/dashboard.php', 'end card');
-  await caption(page, 'OPNManager — free and self-hosted',
-    'github.com/agit8or1/OPNMGR');
+  await caption(page, 'Niyantrak — free and self-hosted',
+    'github.com/dr1320/Niyantrak');
   await sleep(4600);
   await caption(page, 'More free tools for MSPs', 'mspreboot.com');
   await sleep(4400);

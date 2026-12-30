@@ -113,7 +113,7 @@ function stage_cleanup(?string $tmp): void {
 function stage_download(string $url, string $dest): array {
     $ctx = stream_context_create([
         'http' => ['timeout' => 30, 'follow_location' => 1, 'max_redirects' => 5, 'ignore_errors' => true,
-                   'header' => "User-Agent: OPNManager-stage-agent\r\n"],
+                   'header' => "User-Agent: Niyantrak-stage-agent\r\n"],
         'ssl'  => ['verify_peer' => true, 'verify_peer_name' => true],
     ]);
     $in = @fopen($url, 'rb', false, $ctx);
@@ -149,18 +149,18 @@ function stage_release_bases(?string $explicit, array $names): array {
         return [rtrim($explicit, '/')];
     }
     $own = 'v' . APP_VERSION;
-    $bases = ['https://github.com/agit8or1/OPNMGR/releases/download/' . $own];
-    $api = getenv('OPNMGR_AGENT_RELEASE_API') ?: 'https://api.github.com/repos/agit8or1/OPNMGR/releases?per_page=50';
+    $bases = ['https://github.com/dr1320/Niyantrak/releases/download/' . $own];
+    $api = getenv('OPNMGR_AGENT_RELEASE_API') ?: 'https://api.github.com/repos/dr1320/Niyantrak/releases?per_page=50';
     $ctx = stream_context_create([
         'http' => ['timeout' => 20, 'ignore_errors' => true,
-                   'header' => "User-Agent: OPNManager-stage-agent\r\nAccept: application/vnd.github+json\r\n"],
+                   'header' => "User-Agent: Niyantrak-stage-agent\r\nAccept: application/vnd.github+json\r\n"],
         'ssl'  => ['verify_peer' => true, 'verify_peer_name' => true],
     ]);
     $json = @file_get_contents($api, false, $ctx, 0, 4 * 1024 * 1024);
     $list = is_string($json) ? json_decode($json, true) : null;
     $tag = is_array($list) ? agent_release_fallback_tag($list, $names, $own) : null;
     if ($tag !== null) {
-        $bases[] = 'https://github.com/agit8or1/OPNMGR/releases/download/' . $tag;
+        $bases[] = 'https://github.com/dr1320/Niyantrak/releases/download/' . $tag;
     }
     return $bases;
 }

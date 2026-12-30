@@ -25,9 +25,9 @@ The **Website** field is deliberately empty.
 The project has no dedicated site of its own. Two candidates were considered:
 
 - `https://mspreboot.com/free-projects` — the author's project index, which does
-  list OPNManager among six free tools (verified). It is accurate, but it points
+  list Niyantrak among six free tools (verified). It is accurate, but it points
   visitors at a catalogue rather than at this project's own documentation.
-- `https://github.com/agit8or1/OPNMGR/blob/main/CHANGELOG.md` — the authoritative
+- `https://github.com/dr1320/Niyantrak/blob/main/CHANGELOG.md` — the authoritative
   history.
 
 Leaving the field empty keeps the repository's own README as the landing page,
