@@ -34,10 +34,10 @@ connectivity problem, reviewing what changed against an approved baseline, plann
 a ringed update, and the customer and site model — with a theme switch part way
 through.
 
-[![Play the Niyantrak walkthrough: fleet dashboard, incident triage, configuration diff, update rollout and customer grouping](images/github/walkthrough-poster.png)](https://github.com/dr1320/Niyantrak/releases/download/v3.150.1/opnmanager-walkthrough-1080p.mp4)
+[![Play the Niyantrak walkthrough: fleet dashboard, incident triage, configuration diff, update rollout and customer grouping](images/github/walkthrough-poster.png)](https://github.com/dr1320/Niyantrak/raw/media/v3.150.1/opnmanager-walkthrough-1080p.mp4)
 
-**[▶ Watch the walkthrough](https://github.com/dr1320/Niyantrak/releases/download/v3.150.1/opnmanager-walkthrough-1080p.mp4)** — 71s, 1080p MP4 (3.5 MB).
-A **[highlight clip](https://github.com/dr1320/Niyantrak/releases/download/v3.150.1/opnmanager-highlight-1080p.mp4)** (652 KB) is alongside it. The captions are also in
+**[▶ Watch the walkthrough](https://github.com/dr1320/Niyantrak/raw/media/v3.150.1/opnmanager-walkthrough-1080p.mp4)** — 71s, 1080p MP4 (3.5 MB).
+A **[highlight clip](https://github.com/dr1320/Niyantrak/raw/media/v3.150.1/opnmanager-highlight-1080p.mp4)** (652 KB) is alongside it. The captions are also in
 [`docs/walkthrough.vtt`](walkthrough.vtt) and the script in
 [`docs/walkthrough-script.md`](walkthrough-script.md).
 
