@@ -115,16 +115,16 @@ health display continue.
 
 ## Watch the walkthrough
 
-[![Play the Niyantrak walkthrough — fleet dashboard, incident triage, configuration diff, ringed update rollout and the customer and site model, in both light and dark themes](docs/images/github/walkthrough-poster.png)](https://github.com/agit8or1/OPNMGR/releases/download/v3.25.0/opnmanager-walkthrough-1080p.mp4)
+[![Play the Niyantrak walkthrough — fleet dashboard, incident triage, configuration diff, ringed update rollout and the customer and site model, in both light and dark themes](docs/images/github/walkthrough-poster.png)](https://github.com/dr1320/Niyantrak/releases/download/v3.150.1/opnmanager-walkthrough-1080p.mp4)
 
 A recorded tour of the running application — the fleet dashboard, finding a
 connectivity problem, reviewing what changed against an approved baseline, planning a
 ringed update, and the customer and site model, with a theme switch part way through.
 
-**[▶ Watch the walkthrough](https://github.com/agit8or1/OPNMGR/releases/download/v3.25.0/opnmanager-walkthrough-1080p.mp4)** — 3m42s, 1080p MP4 (11 MB).
-Prefer the short version? **[40-second highlight](https://github.com/agit8or1/OPNMGR/releases/download/v3.25.0/opnmanager-highlight-1080p.mp4)**.
+**[▶ Watch the walkthrough](https://github.com/dr1320/Niyantrak/releases/download/v3.150.1/opnmanager-walkthrough-1080p.mp4)** — 71s, 1080p MP4 (3.5 MB).
+Prefer the short version? **[Highlight clip](https://github.com/dr1320/Niyantrak/releases/download/v3.150.1/opnmanager-highlight-1080p.mp4)** (652 KB).
 
-<sub>These are pinned to the v3.25.0 release, which is where the media lives. They
+<sub>These are pinned to the v3.150.1 release, which is where the media lives. They
 were previously pointed at `releases/latest`, which broke the moment a later release
 was published without the video attached.</sub>
 Captions: [`docs/walkthrough.vtt`](docs/walkthrough.vtt) ·
