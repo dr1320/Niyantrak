@@ -1,0 +1,302 @@
+<?php
+// Development > Features & Standards Documentation
+require_once __DIR__ . '/inc/bootstrap.php';
+requireLogin();
+$page_title = "Features & Standards";
+include 'inc/header.php';
+
+// Get version info
+$versionInfo = getVersionInfo();
+$changelogEntries = getChangelogEntries(5);
+?>
+
+<link rel="stylesheet" href="/assets/css/pages/dev_features.css?v=<?= rawurlencode(APP_VERSION) ?>">
+
+<div class="container-fluid">
+    <div class="page-header">
+        <h1>Features and standards</h1>
+        <div class="page-actions">
+            <button class="btn btn-primary" id="updateDocsBtn">
+                <i class="fas fa-sync-alt me-2"></i>Update Documentation
+            </button>
+        </div>
+        <p class="page-description">Comprehensive documentation of all features, security measures, and development standards.
+            <strong>Last Updated:</strong> <?= APP_VERSION_DATE ?> | <strong>Version:</strong> <?= APP_VERSION ?></p>
+    </div>
+    <div id="updateStatus" class="alert" role="status" style="display: none;"></div>
+
+    <!-- CURRENT FEATURES -->
+    <div class="feature-section">
+        <h2 class="h2"><i class="fas fa-check-circle text-success"></i> Production Features</h2>
+        
+        <h3 class="h3">Core Firewall Management</h3>
+        <ul class="feature-list">
+            <li>
+                <strong>Multi-Firewall Dashboard</strong> <span class="feature-badge badge-production">PRODUCTION</span>
+                <span class="version-tag">v1.0.0+</span>
+                <p>Centralized management of multiple OPNsense firewalls with real-time status monitoring, health scoring (0-100), and quick actions.</p>
+            </li>
+            <li>
+                <strong>Health Score System</strong> <span class="feature-badge badge-production">PRODUCTION</span>
+                <span class="version-tag">v1.5.0+</span>
+                <p>Comprehensive firewall health scoring based on connectivity (35pts), version/updates (25pts), uptime (20pts), and configuration (15pts). Capped at 100 points.</p>
+            </li>
+            <li>
+                <strong>Automated Agent Check-ins</strong> <span class="feature-badge badge-production">PRODUCTION</span>
+                <span class="version-tag">v3.6.0+</span>
+                <p>Lightweight Python agent running on firewalls, checking in every 5 minutes with system stats, interface data, and gateway status.</p>
+            </li>
+        </ul>
+
+        <h3 class="h3">Secure Tunnel Proxy System</h3>
+        <ul class="feature-list">
+            <li>
+                <strong>SSH Tunnel with HTTPS Proxy</strong> <span class="feature-badge badge-production">PRODUCTION</span>
+                <span class="version-tag">v2.2.0+</span>
+                <p>Direct nginx HTTPS reverse proxy through SSH tunnels. Architecture: Browser → Nginx HTTPS (port-1) → SSH Tunnel (port) → Firewall:80</p>
+                <div class="security-highlight">
+                    <strong>Security:</strong> Double encryption layer (HTTPS + SSH), automatic session cleanup (15min idle, 30min max), zero credential storage.
+                </div>
+            </li>
+            <li>
+                <strong>Permanent SSH Access</strong> <span class="feature-badge badge-production">PRODUCTION</span>
+                <span class="version-tag">v2.1.0+</span>
+                <p>Single permanent firewall rule "Allow SSH from OPNManager" instead of temporary rules. Enables instant tunnel creation (2-3 seconds vs 5-10 seconds).</p>
+            </li>
+            <li>
+                <strong>Automatic Cleanup & Orphan Detection</strong> <span class="feature-badge badge-production">PRODUCTION</span>
+                <span class="version-tag">v2.2.0+</span>
+                <p>Pre-flight cleanup before tunnel creation, cron job every 5 minutes, sudo permissions for process management.</p>
+            </li>
+        </ul>
+
+        <h3 class="h3">Configuration Management</h3>
+        <ul class="feature-list">
+            <li>
+                <strong>Automated Nightly Backups</strong> <span class="feature-badge badge-production">PRODUCTION</span>
+                <span class="version-tag">v1.0.0+</span>
+                <p>Automatic configuration backups at 2 AM daily via direct SSH. Backups stored locally with retention policy.</p>
+            </li>
+            <li>
+                <strong>Manual Backup & Restore</strong> <span class="feature-badge badge-production">PRODUCTION</span>
+                <span class="version-tag">v1.0.0+</span>
+                <p>On-demand configuration backups and one-click restore functionality.</p>
+            </li>
+            <li>
+                <strong>Config Comparison & Diff Viewer</strong> <span class="feature-badge badge-production">PRODUCTION</span>
+                <span class="version-tag">v1.2.0+</span>
+                <p>Side-by-side XML diff viewer for comparing configuration backups.</p>
+            </li>
+        </ul>
+
+        <h3 class="h3">Rule Management</h3>
+        <ul class="feature-list">
+            <li>
+                <strong>Firewall Rule Browser</strong> <span class="feature-badge badge-production">PRODUCTION</span>
+                <span class="version-tag">v1.3.0+</span>
+                <p>View all firewall rules with filtering, search, and rule details. Read-only access via API.</p>
+            </li>
+            <li>
+                <strong>Direct SSH Command Execution</strong> <span class="feature-badge badge-production">PRODUCTION</span>
+                <span class="version-tag">v2.1.0+</span>
+                <p>Execute commands instantly via SSH without queue delays. Used for system updates, package management, and diagnostics.</p>
+            </li>
+        </ul>
+    </div>
+
+    <!-- UPCOMING FEATURES -->
+    <div class="feature-section">
+        <h2 class="h2"><i class="fas fa-calendar-alt text-warning"></i> Planned Features</h2>
+        
+        <ul class="feature-list">
+            <li>
+                <strong>AI-Powered Config Analysis</strong> <span class="feature-badge badge-planned">PLANNED</span>
+                <p>ChatGPT/Claude API integration for security analysis, log scanning, and recommendations. Security grading (A-F), incident flagging, GeoIP analysis.</p>
+            </li>
+            <li>
+                <strong>Network Diagnostic Tools</strong> <span class="feature-badge badge-planned">PLANNED</span>
+                <p>Built-in ping, traceroute, packet capture, and live log streaming with real-time output display.</p>
+            </li>
+            <li>
+                <strong>Automated WAN Bandwidth Testing</strong> <span class="feature-badge badge-planned">PLANNED</span>
+                <p>Scheduled bandwidth tests from firewall with historical graphing and performance tracking.</p>
+            </li>
+            <li>
+                <strong>Data Retention & Purging</strong> <span class="feature-badge badge-planned">PLANNED</span>
+                <p>45-day automatic cleanup of old stats, logs, and backups with configurable retention periods.</p>
+            </li>
+            <li>
+                <strong>Count-Based Backup Retention</strong> <span class="feature-badge badge-planned">PLANNED</span>
+                <p>Keep last 30-90 backups instead of time-based retention. Configurable min/max backup counts.</p>
+            </li>
+            <li>
+                <strong>Deployment Package Generator</strong> <span class="feature-badge badge-planned">PLANNED</span>
+                <p>Generate clean deployment packages excluding primary-server-only features for distributed installations.</p>
+            </li>
+            <li>
+                <strong>Licensing & Update Server</strong> <span class="feature-badge badge-planned">PLANNED</span>
+                <p>Central licensing server for deployed instances, firewall count limits, automatic update distribution.</p>
+            </li>
+        </ul>
+    </div>
+
+    <!-- SECURITY STANDARDS -->
+    <div class="feature-section">
+        <h2 class="h2"><i class="fas fa-shield-alt text-success"></i> Security Standards & Measures</h2>
+        
+        <div class="security-highlight">
+            <h3 class="h4">Encryption & Transport Security</h3>
+            <ul>
+                <li><strong>HTTPS Only:</strong> All web traffic encrypted with Let's Encrypt SSL certificates</li>
+                <li><strong>SSH Key Authentication:</strong> Password-less SSH access using RSA 4096-bit keys</li>
+                <li><strong>Double Encryption:</strong> Tunnel proxy uses both HTTPS and SSH tunnel encryption</li>
+                <li><strong>TLS 1.2/1.3:</strong> Modern TLS protocols only, no legacy SSL support</li>
+            </ul>
+        </div>
+
+        <div class="security-highlight">
+            <h3 class="h4">Authentication & Session Management</h3>
+            <ul>
+                <li><strong>Password Hashing:</strong> Bcrypt with cost factor 12</li>
+                <li><strong>Session Security:</strong> HttpOnly, Secure, SameSite=Lax cookies</li>
+                <li><strong>Session Timeout:</strong> 4-hour PHP session timeout, configurable tunnel session limits</li>
+                <li><strong>Strict Mode:</strong> PHP session.use_strict_mode enabled</li>
+            </ul>
+        </div>
+
+        <div class="security-highlight">
+            <h3 class="h4">Access Control</h3>
+            <ul>
+                <li><strong>Role-Based Access:</strong> Admin-only access to sensitive operations</li>
+                <li><strong>Zero Credential Storage:</strong> No firewall passwords stored, SSH keys only</li>
+                <li><strong>Sudo Whitelist:</strong> Limited sudo permissions via /etc/sudoers.d/ with specific command paths</li>
+                <li><strong>API Authentication:</strong> Separate API credentials for firewall management</li>
+            </ul>
+        </div>
+
+        <div class="security-highlight">
+            <h3 class="h4">Network Security</h3>
+            <ul>
+                <li><strong>Firewall Rules:</strong> Single permanent SSH rule with source IP restriction</li>
+                <li><strong>Port Isolation:</strong> Tunnel ports (8100-8200) only accessible via HTTPS proxy</li>
+                <li><strong>Automatic Cleanup:</strong> Orphaned tunnels killed every 5 minutes</li>
+                <li><strong>Session Limits:</strong> Max 30-minute sessions, 15-minute idle timeout</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- TECHNICAL HIGHLIGHTS -->
+    <div class="feature-section">
+        <h2 class="h2"><i class="fas fa-cogs text-info"></i> Technical Highlights</h2>
+        
+        <h3 class="h3">Architecture</h3>
+        <div class="highlight-box">
+            <ul>
+                <li><strong>Stack:</strong> PHP 8.3-FPM, Nginx 1.24.0, MySQL 8.0, Ubuntu 24.04 LTS</li>
+                <li><strong>Agent:</strong> Python 3.x lightweight daemon with systemd service</li>
+                <li><strong>Automation:</strong> Cron jobs for backups (2 AM), cleanup (every 5 min), agent checks</li>
+                <li><strong>API Integration:</strong> OPNsense REST API for firewall management</li>
+            </ul>
+        </div>
+
+        <h3 class="h3">Performance Optimizations</h3>
+        <div class="highlight-box">
+            <ul>
+                <li><strong>Direct SSH:</strong> Eliminated command queue bottleneck (instant vs 30-60s delay)</li>
+                <li><strong>Permanent Rules:</strong> Reduced tunnel creation time from 5-10s to 2-3s</li>
+                <li><strong>Session Reuse:</strong> Existing active tunnels automatically reused</li>
+                <li><strong>Pre-flight Cleanup:</strong> Port conflicts resolved before tunnel creation</li>
+            </ul>
+        </div>
+
+        <h3 class="h3">Reliability Features</h3>
+        <div class="highlight-box">
+            <ul>
+                <li><strong>Health Monitoring:</strong> Real-time firewall status with 5-minute check-in intervals</li>
+                <li><strong>Automatic Recovery:</strong> Agent self-healing and automatic restart on failure</li>
+                <li><strong>Orphan Detection:</strong> Automatic cleanup of stale SSH tunnels and nginx configs</li>
+                <li><strong>Error Logging:</strong> Comprehensive logging in /var/www/opnsense/logs/</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- VERSION HISTORY -->
+    <div class="feature-section">
+        <h2 class="h2"><i class="fas fa-history text-secondary"></i> Recent Version History</h2>
+        
+        <ul class="feature-list">
+            <?php foreach ($changelogEntries as $entry): ?>
+            <li>
+                <strong>v<?= htmlspecialchars($entry['version']) ?></strong> <span class="version-tag"><?= htmlspecialchars($entry['date']) ?></span>
+                <p><?= htmlspecialchars($entry['title']) ?></p>
+                <?php if (!empty($entry['changes'])): ?>
+                <ul class="feature-changes">
+                    <?php foreach (array_slice($entry['changes'], 0, 3) as $change): ?>
+                    <li><?= htmlspecialchars($change) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+                <?php endif; ?>
+            </li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+
+    <!-- DOCUMENTATION LINKS -->
+    <div class="feature-section">
+        <h2 class="h2"><i class="fas fa-book text-primary"></i> Documentation</h2>
+        <ul class="feature-list">
+            <li><strong><a href="/doc_viewer.php?page=documentation">User Guide</a></strong>
+                <p>The in-app guide, generated by scripts/build_user_documentation.php</p></li>
+            <li><strong><a href="https://github.com/agit8or1/OPNMGR/blob/main/ROADMAP.md" target="_blank" rel="noopener">Roadmap and development status</a></strong>
+                <p>Every feature and known deficiency, graded by evidence</p></li>
+            <li><strong><a href="https://github.com/agit8or1/OPNMGR/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG.md</a></strong>
+                <p>Complete version history</p></li>
+        </ul>
+    </div>
+</div>
+
+
+<script nonce="<?= htmlspecialchars(csp_nonce()) ?>">
+const csrfToken = '<?php echo csrf_token(); ?>';
+document.getElementById('updateDocsBtn').addEventListener('click', function (event) { updateDocumentation(event); });
+
+function updateDocumentation(event) {
+    const btn = event.currentTarget || event.target;
+    const statusDiv = document.getElementById("updateStatus");
+    
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Updating...';
+    statusDiv.style.display = "block";
+    statusDiv.className = "alert alert-info";
+    statusDiv.innerHTML = "Running documentation update script...";
+    
+    fetch("/api/update_docs.php", {
+        method: "POST",
+        headers: {'X-CSRF-Token': csrfToken, "Content-Type": "application/json"}
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            statusDiv.className = "alert alert-success";
+            statusDiv.innerHTML = '<h3 class="h5">✅ Documentation Updated Successfully!</h3>';
+            statusDiv.innerHTML += "<p>" + data.message + "</p>";
+            if (data.output) {
+                statusDiv.innerHTML += '<pre class="p-3">' + data.output + '</pre>';
+            }
+            setTimeout(() => location.reload(), 2000);
+        } else {
+            statusDiv.className = "alert alert-danger";
+            statusDiv.innerHTML = "<strong>Error:</strong> " + (data.error || "Unknown error");
+        }
+    })
+    .catch(error => {
+        statusDiv.className = "alert alert-danger";
+        statusDiv.innerHTML = "<strong>Error:</strong> " + error;
+    })
+    .finally(() => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-sync-alt me-2"></i>Update Documentation';
+    });
+}
+</script>
+<?php include 'inc/footer.php'; ?>

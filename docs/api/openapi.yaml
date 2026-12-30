@@ -1,0 +1,967 @@
+openapi: 3.1.0
+info:
+  title: OPNManager public API
+  version: 1.1.0
+  summary: REST API for an OPNManager installation.
+  description: |
+    Read access to firewalls, their health and vulnerable packages, alert incidents, customers, sites,
+    backups (metadata, and the file itself for roles that may download backups) and command history;
+    write access to acknowledge and resolve incidents, request a configuration backup and queue the
+    agent actions the web interface offers.
+
+    Authenticate with a personal access token created on the Profile page, sent as
+    `Authorization: Bearer opnm_...`. A token acts as its user: it sees and does what the user's current
+    role and customer access allow. GET needs the token's `read` scope, POST its `write` scope; a write
+    token never adds to what the role allows. Objects outside the user's customer access answer 404
+    exactly like missing ones. Sessions and cookies are never accepted, so there is no CSRF token.
+
+    Writes take `Content-Type: application/json` with a JSON object of at most 8192 bytes, and an
+    optional `Idempotency-Key` header: a retried request with the same key and body gets the first
+    response again (header `Idempotent-Replayed: true`) instead of being carried out twice.
+
+    The API is off until an administrator turns it on (Profile page, All API Tokens). See docs/API.md.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: https://opnmanager.example.test/api/v1
+    description: Clean URLs (needs deploy/nginx-opnmgr-api.conf)
+security:
+  - bearerAuth: []
+paths:
+  /me:
+    get:
+      operationId: getMe
+      summary: The token's user, role, capabilities, scopes, limits and customer scope
+      responses:
+        '200':
+          description: The identity the token acts as
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Me' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Disabled' }
+  /firewalls:
+    get:
+      operationId: listFirewalls
+      summary: Firewalls in the user's customer scope, by hostname (firewall.view)
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: One page of firewalls
+          headers:
+            X-RateLimit-Limit: { $ref: '#/components/headers/X-RateLimit-Limit' }
+            X-RateLimit-Remaining: { $ref: '#/components/headers/X-RateLimit-Remaining' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, pagination]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Firewall' }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Disabled' }
+  /firewalls/{id}:
+    get:
+      operationId: getFirewall
+      summary: One firewall (firewall.view)
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: The firewall
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Firewall' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Disabled' }
+  /firewalls/{id}/health:
+    get:
+      operationId: getFirewallHealth
+      summary: Health score and the gateway, VPN, CARP, service and certificate status last reported by the agent (health.view)
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: The firewall's health
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Health' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Disabled' }
+  /firewalls/{id}/vulnerabilities:
+    get:
+      operationId: getFirewallVulnerabilities
+      summary: Vulnerable packages from the agent's pkg audit (firewall.view)
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: The firewall's vulnerable packages
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Vulnerabilities' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Disabled' }
+  /firewalls/{id}/backups:
+    post:
+      operationId: createBackup
+      summary: Request a configuration backup from the firewall's agent (backup.create, write scope)
+      description: |
+        Creates a pending backup and queues the agent's upload command through the shared command queue,
+        exactly as the Backups page does. The backup becomes `stored` when the agent uploads it.
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                description: { type: string, maxLength: 255 }
+      responses:
+        '202':
+          description: The backup is pending and its command is queued
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      backup: { $ref: '#/components/schemas/Backup' }
+                      command: { $ref: '#/components/schemas/Command' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/IdempotencyKeyReused' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Disabled' }
+  /firewalls/{id}/actions:
+    post:
+      operationId: queueAction
+      summary: Queue an agent action from GET /actions (the action's risk capability, write scope)
+      description: |
+        The same catalogue, validation and capabilities as the web interface: LOW risk needs
+        command.diagnostic, MEDIUM command.operational, HIGH and CRITICAL command.privileged.
+        Manager-internal actions answer like unknown ones. Raw shell and firewall policy changes are
+        not available through the API.
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [action]
+              properties:
+                action: { type: string, maxLength: 64 }
+                parameters: { type: object }
+      responses:
+        '202':
+          description: The command is queued for the agent's next check-in
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Command' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/IdempotencyKeyReused' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Disabled' }
+  /actions:
+    get:
+      operationId: listActions
+      summary: The agent actions the API can queue, with their risk and whether the user may queue each (command.view)
+      responses:
+        '200':
+          description: The catalogue
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Action' }
+                  services:
+                    type: array
+                    items: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Disabled' }
+  /alerts:
+    get:
+      operationId: listAlerts
+      summary: Alert incidents in the user's customer scope, most severe first (alert.view)
+      description: |
+        Without status, open and acknowledged incidents are listed.
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+        - name: status
+          in: query
+          schema: { type: string, enum: [open, acknowledged, resolved] }
+        - name: severity
+          in: query
+          schema: { type: string, enum: [critical, warning, info] }
+        - name: firewall_id
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: customer_id
+          in: query
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: One page of incidents
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, pagination]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Alert' }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Disabled' }
+  /alerts/{id}:
+    get:
+      operationId: getAlert
+      summary: One alert incident, in any status (alert.view)
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: The incident
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Alert' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Disabled' }
+  /alerts/{id}/acknowledge:
+    post:
+      operationId: acknowledgeAlert
+      summary: Acknowledge an open incident; it stays open and stops notifying (alert.acknowledge, write scope)
+      description: |
+        Acknowledging an incident that is already acknowledged answers 200 with changed false.
+        A resolved incident answers 409 invalid_state.
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NoteBody' }
+      responses:
+        '200': { $ref: '#/components/responses/AlertChanged' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/IdempotencyKeyReused' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Disabled' }
+  /alerts/{id}/resolve:
+    post:
+      operationId: resolveAlert
+      summary: Resolve an open or acknowledged incident (alert.manage, write scope)
+      description: |
+        Closes the incident with the same timeline, integration and audit events as an automatic
+        resolution. If the condition is still true, the next evaluation opens a new incident.
+        Resolving a resolved incident answers 200 with changed false.
+      parameters:
+        - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NoteBody' }
+      responses:
+        '200': { $ref: '#/components/responses/AlertChanged' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/IdempotencyKeyReused' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Disabled' }
+  /customers:
+    get:
+      operationId: listCustomers
+      summary: Customers in the user's customer scope, by name (customer.view)
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+      responses:
+        '200':
+          description: One page of customers
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, pagination]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Customer' }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Disabled' }
+  /customers/{id}:
+    get:
+      operationId: getCustomer
+      summary: One customer (customer.view)
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: The customer
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Customer' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Disabled' }
+  /sites:
+    get:
+      operationId: listSites
+      summary: Sites of the customers in the user's scope, by customer and name (site.view)
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+        - name: customer_id
+          in: query
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: One page of sites
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, pagination]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Site' }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Disabled' }
+  /sites/{id}:
+    get:
+      operationId: getSite
+      summary: One site (site.view)
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: The site
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Site' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Disabled' }
+  /backups:
+    get:
+      operationId: listBackups
+      summary: Configuration backups of firewalls in the user's scope, newest first - metadata only (backup.view)
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+        - name: firewall_id
+          in: query
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: One page of backups
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, pagination]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Backup' }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Disabled' }
+  /backups/{id}:
+    get:
+      operationId: getBackup
+      summary: One backup's metadata (backup.view)
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: The backup
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Backup' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Disabled' }
+  /backups/{id}/download:
+    get:
+      operationId: downloadBackup
+      summary: The backup file itself, the firewall's whole config.xml including its secrets (backup.download)
+      description: |
+        The same checks and audit entry (backup.download) as the Backups page's download. Answers 404 when
+        the backup has no file yet.
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: The configuration file
+          headers:
+            Content-Disposition:
+              schema: { type: string }
+          content:
+            application/xml:
+              schema: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Disabled' }
+  /commands:
+    get:
+      operationId: listCommands
+      summary: Command history of firewalls in the user's scope, newest first (command.view)
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/offset'
+        - name: firewall_id
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: status
+          in: query
+          schema: { type: string, enum: [pending, sent, completed, failed, cancelled] }
+      responses:
+        '200':
+          description: One page of commands
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, pagination]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Command' }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Disabled' }
+  /commands/{id}:
+    get:
+      operationId: getCommand
+      summary: One command (command.view)
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: The command
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/Command' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '405': { $ref: '#/components/responses/MethodNotAllowed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Disabled' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opnm_ followed by 43 base64url characters
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1, maximum: 2147483647 }
+    limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+    offset:
+      name: offset
+      in: query
+      schema: { type: integer, minimum: 0, maximum: 100000, default: 0 }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: |
+        8 to 100 characters of A-Z a-z 0-9 _ . : -. Remembered per token for 24 hours. The same key with the
+        same request replays the first response; with a different request it is refused (422).
+      schema: { type: string, pattern: '^[A-Za-z0-9_.:-]{8,100}$' }
+  headers:
+    X-RateLimit-Limit:
+      description: Requests this token may make per minute
+      schema: { type: integer }
+    X-RateLimit-Remaining:
+      description: Requests left in the current minute
+      schema: { type: integer }
+  responses:
+    BadRequest:
+      description: A query parameter is out of range (invalid_parameter) or the body is not acceptable (invalid_body)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: No token, a malformed header, or an unknown, expired or revoked token, or one whose user is deactivated (code unauthorized). The body is the same in every case.
+      headers:
+        WWW-Authenticate:
+          schema: { type: string }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: The token lacks the read or write scope (insufficient_scope) or the role lacks the capability (forbidden)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: No such object, or one outside the user's customer scope - the two are indistinguishable (code not_found)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    MethodNotAllowed:
+      description: The path does not take this method (code method_not_allowed); Allow lists the ones it takes
+      headers:
+        Allow:
+          schema: { type: string }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: The object is not in a state that allows this (invalid_state), the firewall's platform refused the command (not_queued), or the Idempotency-Key's first request is still running (idempotency_in_progress)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    PayloadTooLarge:
+      description: The body is larger than 8192 bytes (code payload_too_large)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    UnsupportedMediaType:
+      description: The body was not sent as application/json (code unsupported_media_type)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    IdempotencyKeyReused:
+      description: The Idempotency-Key was used with a different request (code idempotency_key_reused)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    RateLimited:
+      description: Too many requests or writes from this token, or too many failed authentications from this address (code rate_limited)
+      headers:
+        Retry-After:
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Disabled:
+      description: The API is turned off on this installation (code api_disabled)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    AlertChanged:
+      description: The incident as it now is, and whether this request changed it
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data, changed]
+            properties:
+              data: { $ref: '#/components/schemas/Alert' }
+              changed: { type: boolean }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [unauthorized, forbidden, insufficient_scope, not_found, method_not_allowed, invalid_parameter, invalid_body,
+                     invalid_state, not_queued, payload_too_large, unsupported_media_type, idempotency_key_reused,
+                     idempotency_in_progress, rate_limited, api_disabled, server_error]
+            message: { type: string }
+    Pagination:
+      type: object
+      required: [limit, offset, total, next_offset]
+      properties:
+        limit: { type: integer }
+        offset: { type: integer }
+        total:
+          type: integer
+          description: All matching objects in the user's scope
+        next_offset:
+          type: [integer, 'null']
+          description: Offset of the next page, null on the last one
+    Ref:
+      type: [object, 'null']
+      properties:
+        id: { type: integer }
+        name: { type: [string, 'null'] }
+    FirewallRef:
+      type: object
+      properties:
+        id: { type: integer }
+        hostname: { type: [string, 'null'] }
+    NoteBody:
+      type: object
+      additionalProperties: false
+      properties:
+        note: { type: string, maxLength: 255 }
+    Me:
+      type: object
+      properties:
+        user:
+          type: object
+          properties:
+            id: { type: integer }
+            username: { type: string }
+            role: { type: string, enum: [admin, technician, readonly] }
+        capabilities:
+          type: array
+          items: { type: string }
+        access:
+          type: object
+          properties:
+            name: { type: string }
+            scopes:
+              type: array
+              items: { type: string, enum: [read, write] }
+            expires_at: { type: [string, 'null'], format: date-time }
+        customer_scope:
+          type: [array, 'null']
+          description: Customer ids the user is limited to; null = unrestricted
+          items: { type: integer }
+        limits:
+          type: object
+          properties:
+            requests_per_minute: { type: integer }
+            writes_per_minute: { type: integer }
+    Firewall:
+      type: object
+      properties:
+        id: { type: integer }
+        hostname: { type: string }
+        status: { type: [string, 'null'] }
+        customer: { $ref: '#/components/schemas/Ref' }
+        site: { $ref: '#/components/schemas/Ref' }
+        platform: { type: [string, 'null'] }
+        os_version: { type: [string, 'null'] }
+        available_version: { type: [string, 'null'] }
+        updates_available: { type: [boolean, 'null'] }
+        reboot_required: { type: boolean }
+        agent_version: { type: [string, 'null'] }
+        last_checkin: { type: [string, 'null'], format: date-time }
+        uptime: { type: [string, 'null'] }
+        last_backup_at: { type: [string, 'null'], format: date-time }
+        last_backup_status: { type: [string, 'null'] }
+        cpu_percent: { type: [number, 'null'] }
+    Health:
+      type: object
+      properties:
+        firewall_id: { type: integer }
+        score: { type: integer, minimum: 0, maximum: 100 }
+        grade: { type: string }
+        breakdown:
+          type: array
+          items:
+            type: object
+            properties:
+              component: { type: string }
+              points: { type: integer }
+              max: { type: integer }
+        issues: { type: array, items: { type: string } }
+        details: { type: array, items: { type: string } }
+        gateways: { type: array, items: { type: object } }
+        vpn_tunnels: { type: array, items: { type: object } }
+        carp: { type: array, items: { type: object } }
+        services: { type: array, items: { type: object } }
+        certificates: { type: array, items: { type: object } }
+    Vulnerabilities:
+      type: object
+      properties:
+        firewall_id: { type: integer }
+        reported: { type: boolean }
+        checked_at: { type: [string, 'null'], format: date-time }
+        stale: { type: boolean }
+        not_reported: { type: [string, 'null'] }
+        package_count: { type: integer }
+        advisory_count: { type: integer }
+        cve_count: { type: integer }
+        known_exploited_count: { type: integer, description: 'CVEs in the CISA Known Exploited Vulnerabilities catalog (3.131.0)' }
+        max_epss: { type: [number, 'null'], description: 'Highest FIRST EPSS probability (0-1) among the CVEs; null without scores' }
+        packages:
+          type: array
+          items:
+            type: object
+            properties:
+              package: { type: string }
+              version: { type: [string, 'null'] }
+              issues:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    advisory_id: { type: [string, 'null'] }
+                    description: { type: [string, 'null'] }
+                    cves: { type: array, items: { type: string } }
+                    exploitation:
+                      type: array
+                      description: One entry per CVE, in the order of cves (3.131.0).
+                      items:
+                        type: object
+                        properties:
+                          cve: { type: string }
+                          known_exploited: { type: boolean, description: In the CISA KEV catalog }
+                          kev_date_added: { type: [string, 'null'], format: date }
+                          kev_ransomware: { type: [boolean, 'null'], description: 'CISA: known use in ransomware campaigns; null when not in KEV' }
+                          epss: { type: [number, 'null'], description: 'FIRST EPSS probability of exploitation in the next 30 days (0-1)' }
+                          epss_percentile: { type: [number, 'null'] }
+                    url: { type: [string, 'null'] }
+                    first_seen_at: { type: [string, 'null'], format: date-time }
+    Alert:
+      type: object
+      properties:
+        id: { type: integer }
+        type: { type: string }
+        severity: { type: string, enum: [critical, warning, info] }
+        status: { type: string, enum: [open, acknowledged, resolved] }
+        title: { type: string }
+        detail: { type: [string, 'null'] }
+        firewall:
+          type: [object, 'null']
+          properties:
+            id: { type: integer }
+            hostname: { type: [string, 'null'] }
+        customer: { $ref: '#/components/schemas/Ref' }
+        site: { $ref: '#/components/schemas/Ref' }
+        first_seen_at: { type: [string, 'null'], format: date-time }
+        last_seen_at: { type: [string, 'null'], format: date-time }
+        resolved_at: { type: [string, 'null'], format: date-time }
+        acknowledged_at: { type: [string, 'null'], format: date-time }
+        acknowledged_by: { type: [string, 'null'] }
+        occurrence_count: { type: [integer, 'null'] }
+        suppressed: { type: boolean }
+    Customer:
+      type: object
+      description: The organisational record. Contact details, addresses and notes are not returned.
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        code: { type: [string, 'null'] }
+        active: { type: boolean }
+        timezone: { type: [string, 'null'] }
+        tags: { type: array, items: { type: string } }
+        site_count: { type: integer }
+        firewall_count: { type: integer }
+        created_at: { type: [string, 'null'], format: date-time }
+        updated_at: { type: [string, 'null'], format: date-time }
+    Site:
+      type: object
+      description: Addresses and notes are not returned.
+      properties:
+        id: { type: integer }
+        customer: { $ref: '#/components/schemas/Ref' }
+        name: { type: string }
+        code: { type: [string, 'null'] }
+        timezone: { type: [string, 'null'] }
+        active: { type: boolean }
+        firewall_count: { type: integer }
+        created_at: { type: [string, 'null'], format: date-time }
+        updated_at: { type: [string, 'null'], format: date-time }
+    Backup:
+      type: object
+      description: Metadata only. The file is GET /backups/{id}/download.
+      properties:
+        id: { type: integer }
+        firewall: { $ref: '#/components/schemas/FirewallRef' }
+        type: { type: [string, 'null'], enum: [manual, automated, null] }
+        description: { type: [string, 'null'] }
+        state:
+          type: string
+          enum: [pending, stored, failed]
+          description: pending until the agent uploads the file
+        created_at: { type: [string, 'null'], format: date-time }
+        uploaded_at: { type: [string, 'null'], format: date-time }
+        size_bytes: { type: [integer, 'null'] }
+        sha256: { type: [string, 'null'] }
+        validated: { type: boolean }
+        validation_error: { type: [string, 'null'] }
+    Command:
+      type: object
+      description: The command text and its output are not returned. A raw shell command shows neither text, description nor parameters.
+      properties:
+        id: { type: integer }
+        firewall: { $ref: '#/components/schemas/FirewallRef' }
+        kind: { type: string, enum: [action, raw] }
+        action: { type: [string, 'null'] }
+        description: { type: [string, 'null'] }
+        parameters: { type: [object, 'null'] }
+        risk: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL] }
+        status: { type: string, enum: [pending, sent, completed, failed, cancelled] }
+        created_at: { type: [string, 'null'], format: date-time }
+        sent_at: { type: [string, 'null'], format: date-time }
+        completed_at: { type: [string, 'null'], format: date-time }
+        queued_by: { type: [string, 'null'] }
+        has_result: { type: boolean }
+    Action:
+      type: object
+      properties:
+        action: { type: string }
+        label: { type: string }
+        category: { type: string }
+        risk: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL] }
+        capability: { type: string }
+        allowed:
+          type: boolean
+          description: Whether the token's user may queue it now
+        parameters: { type: object }

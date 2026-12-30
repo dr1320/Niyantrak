@@ -1,0 +1,24 @@
+/* Sign-in and two-factor pages (3.91.0): tokens only, same palette and type as the application shell. */
+body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--cs-color-bg-page); }
+.login-wrapper { width: 100%; max-width: 400px; }
+.login-header { text-align: center; margin-bottom: 24px; }
+.login-header .brand-icon {
+  width: 44px; height: 44px; border-radius: var(--cs-radius-lg); display: inline-flex; align-items: center; justify-content: center;
+  font-size: 20px; margin-bottom: 12px; background: var(--cs-color-nav-bg); color: var(--cs-color-nav-active-indicator);
+}
+.login-header h1 { font-size: var(--cs-font-size-2xl); font-weight: 600; margin: 0; color: var(--cs-color-text-primary); }
+.login-header .subtitle { font-size: var(--cs-font-size-sm); margin-top: 4px; color: var(--cs-color-text-muted); }
+.login-card { border-radius: var(--cs-radius-xl); padding: 28px; background: var(--cs-color-bg-surface); border: 1px solid var(--cs-color-border-subtle); box-shadow: var(--cs-shadow-2); }
+.btn-login {
+  width: 100%; min-height: 40px; font-weight: 500; border-radius: var(--cs-radius-md);
+  background: var(--cs-color-action-primary-bg); border: 1px solid var(--cs-color-action-primary-bg); color: var(--cs-color-action-primary-text);
+}
+.btn-login:hover, .btn-login:focus { background: var(--cs-color-action-primary-bg-hover); border-color: var(--cs-color-action-primary-bg-hover); color: var(--cs-color-action-primary-text); }
+.login-footer { text-align: center; margin-top: 20px; font-size: var(--cs-font-size-sm); color: var(--cs-color-text-muted); }
+.auth-help { color: var(--cs-color-text-secondary); font-size: var(--cs-font-size-sm); }
+.auth-link { display: inline-block; margin-top: 16px; font-size: var(--cs-font-size-sm); color: var(--cs-color-text-link); text-decoration: none; }
+.auth-link:hover { text-decoration: underline; }
+.code-input { text-align: center; font-size: var(--cs-font-size-xl); letter-spacing: .4em; font-family: var(--cs-font-family-mono); }
+.auth-theme { position: fixed; top: 12px; right: 12px; }
+.auth-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0 16px; font-size: var(--cs-font-size-sm); color: var(--cs-color-text-muted); }
+.auth-divider::before, .auth-divider::after { content: ""; flex: 1; border-top: 1px solid var(--cs-color-border-subtle); }

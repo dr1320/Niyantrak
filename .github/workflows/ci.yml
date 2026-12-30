@@ -1,0 +1,1519 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'security/**', 'feature/**', 'chore/**']
+  pull_request:
+    branches: [main]
+  # Weekly full run on main (3.128.0, docs/ENGINEERING_STANDARDS.md section 8): new advisories against unchanged
+  # lockfiles, and every scanner and suite, even in a week with no commits. On a Saturday since 3.129.0, staggered
+  # from the other projects' weekend runs; CodeQL (codeql.yml) runs on the Sunday.
+  schedule:
+    - cron: '23 6 * * 6'
+  workflow_dispatch:
+
+# Least privilege: the token can only read the repository. No CI job pushes, comments, writes checks or publishes;
+# artifacts are uploaded with the runner's own credentials. tests/code_assurance_test.php pins this.
+permissions:
+  contents: read
+
+jobs:
+  php-lint:
+    name: PHP syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Roadmap reconciliation reads the commits being merged.
+          fetch-depth: 0
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, sodium, openssl, xml, gd
+          coverage: none
+
+      - name: Version references agree
+        run: php scripts/check_versions.php
+
+      # "PHP syntax" is a required check on main, so these two make the roadmap
+      # rule binding: generated status files must match docs/roadmap.json, and
+      # product code may not change without a roadmap change or a Roadmap:
+      # trailer. See ROADMAP.md#keeping-it-current.
+      - name: Development status is current and honest
+        run: php scripts/dev_status.php --check
+
+      - name: Roadmap reconciliation
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if [ -n "$PR_BASE" ]; then base="$PR_BASE"; head="$PR_HEAD"
+          elif git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then base="$BEFORE"; head="$AFTER"
+          else base="$(git merge-base origin/main "$AFTER")"; head="$AFTER"; fi
+          php scripts/dev_status.php --reconcile "$base" "$head"
+
+      - name: Lint every PHP file
+        run: |
+          # backups/ holds ~20k captured firewall configs and vendor/ is third
+          # party; neither is our source.
+          find . -name '*.php' \
+            -not -path './backups/*' \
+            -not -path './vendor/*' \
+            -not -path './node_modules/*' \
+            -not -path './.archive/*' \
+            -print0 | xargs -0 -n1 -P4 php -l
+
+  dependencies:
+    # The name is a required status check in the "Require CI on main" ruleset;
+    # the job now audits npm as well, but renaming it would block every merge.
+    name: Composer validate and audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
+      # --strict turns warnings (including a composer.lock out of date with composer.json) into failures.
+      - name: Validate composer.json and composer.lock
+        run: composer validate --strict --no-check-publish
+
+      # Lockfile consistency: both installs refuse a lockfile that does not match its manifest.
+      - name: Lockfiles install reproducibly
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: '1'
+        run: |
+          composer install --no-dev --no-interaction --no-progress --dry-run
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ls --all > /dev/null
+
+      # Blocking. Exit 1 = advisories (listed with the parent-package fix),
+      # exit 2 = a scanner could not run - which is reported as such, never as
+      # a clean result. This replaced `composer audit || true`, which turned
+      # both findings and scanner failures into a pass.
+      - name: Audit dependencies for known vulnerabilities
+        run: php scripts/ci/dependency_audit.php
+
+      - name: Audit classifier suite
+        run: php tests/dependency_audit_test.php
+
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Pinned and verified, so finding counts do not drift with the runner image.
+      - name: Install ShellCheck 0.10.0
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/sc.tar.xz" https://github.com/koalaman/shellcheck/releases/download/v0.10.0/shellcheck-v0.10.0.linux.x86_64.tar.xz
+          echo "6c881ab0698e4e6ea235245f22832860544f17ba386442fe7e9d629f8cbedf87  $RUNNER_TEMP/sc.tar.xz" | sha256sum -c -
+          tar -xJf "$RUNNER_TEMP/sc.tar.xz" -C "$RUNNER_TEMP"
+
+      # Blocking since 3.94.0 (it used to end in `|| true`). Each script is checked as the shell its shebang names;
+      # new findings fail, existing ones are in scripts/ci/shellcheck-baseline.json, and a parse error or a
+      # ShellCheck that cannot run fails as well.
+      - name: Check shell scripts and the agent
+        run: php scripts/ci/shellcheck_gate.php --shellcheck="$RUNNER_TEMP/shellcheck-v0.10.0/shellcheck"
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          extensions: sodium, openssl, posix
+          coverage: none
+
+      # One-command installer (install.installer): ShellCheck at style level, --dry-run, a full run and a second run
+      # in a sandbox with recording stand-ins for apt, systemctl, mysql, nginx and the rest. No database, no root.
+      # Not validation: the installer has not been run on a real fresh Ubuntu host.
+      - name: Installer suite
+        env:
+          OPNMGR_SHELLCHECK: ${{ runner.temp }}/shellcheck-v0.10.0/shellcheck
+        run: php tests/installer_test.php
+
+  php-compat:
+    name: PHP compatibility (${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 8.1 is the declared minimum (composer.json); 8.3 is linted in "PHP syntax" and runs the suites.
+        php: ['8.1', '8.2', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+
+      - name: Lint every PHP file
+        run: |
+          git ls-files -z '*.php' ':!:vendor/*' ':!:backups/*' ':!:plugin/*' ':!:agent/pfsense/*' \
+            | xargs -0 -n1 -P4 php -d error_reporting=-1 -d display_errors=stderr -l > /dev/null
+
+  code-assurance:
+    name: Code assurance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          extensions: xmlwriter
+          coverage: none
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
+      - name: Install dependencies (lockfiles only)
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: '1'
+        run: |
+          composer install --no-dev --no-interaction --no-progress
+          npm ci --ignore-scripts --no-audit --no-fund
+
+      # Tools are pinned by version and SHA-256, downloaded from their official releases.
+      - name: Install PHPStan, Gitleaks and actionlint
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o phpstan.phar https://github.com/phpstan/phpstan/releases/download/2.3.7/phpstan.phar
+          curl -fsSL -o gitleaks.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          curl -fsSL -o actionlint.tgz https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          sha256sum -c - <<'SUMS'
+          87fa9aa451bb9b61d7c65d40ec7d14d5bab67e3ad74ce75a09b3140d6f22631a  phpstan.phar
+          551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tgz
+          8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  actionlint.tgz
+          SUMS
+          tar -xzf gitleaks.tgz gitleaks
+          tar -xzf actionlint.tgz actionlint
+
+      # Level 2 (undefined functions, classes, variables, methods, wrong argument counts, invalid operations on known
+      # types). phpstan-baseline.neon is empty; a new finding fails, and so does a baseline entry that no longer matches.
+      - name: PHPStan
+        run: php -d memory_limit=2G "$RUNNER_TEMP/phpstan.phar" analyse -c phpstan.neon.dist --no-progress --error-format=github
+
+      - name: ESLint
+        run: npx eslint .
+
+      - name: Validate GitHub Actions workflows
+        run: '"$RUNNER_TEMP/actionlint" -color'
+
+      - name: Test secret scan log privacy
+        run: python3 -I scripts/ci/test_secret_locations.py
+
+      # Redacted: no value is ever printed. The tree is scanned on every run; on a pull request, so are its commits.
+      # Reviewed false positives are allowlisted by exact line shape (.gitleaks.toml) or fingerprint (.gitleaksignore).
+      - name: Verify synthetic key detection inside dependency expressions
+        run: python3 -I scripts/ci/test_pem_detection.py "$RUNNER_TEMP/gitleaks"
+
+      - name: Secret scan (tree)
+        run: |
+          umask 077
+          report=$(mktemp "$RUNNER_TEMP/secret-scan.XXXXXXXX")
+          trap 'rm -f -- "$report"' EXIT
+          "$RUNNER_TEMP/gitleaks" dir --redact=100 --no-banner --config .gitleaks.toml --gitleaks-ignore-path .gitleaksignore --report-format json --report-path "$report" . || {
+            rc=$?
+            python3 -I scripts/ci/secret_locations.py "$report" || echo "No further location details"
+            exit "$rc"
+          }
+
+      - name: Secret scan (commits in this pull request)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          umask 077
+          report=$(mktemp "$RUNNER_TEMP/secret-scan.XXXXXXXX")
+          trap 'rm -f -- "$report"' EXIT
+          "$RUNNER_TEMP/gitleaks" git --redact=100 --no-banner --config .gitleaks.toml --gitleaks-ignore-path .gitleaksignore --log-opts="$BASE..$HEAD" --report-format json --report-path "$report" . || {
+            rc=$?
+            python3 -I scripts/ci/secret_locations.py "$report" || echo "No further location details"
+            exit "$rc"
+          }
+
+      - name: Code assurance suite
+        run: php tests/code_assurance_test.php
+
+      # 3.129.0: oversized files, long and complex functions, duplicated code and the browser bundle against the
+      # recorded debt in scripts/ci/quality-baseline.json. New debt fails; paid-down debt is reported.
+      - name: Code quality metrics
+        run: php scripts/ci/quality_metrics.php --summary="$GITHUB_STEP_SUMMARY"
+
+      - name: Security and quality program suite
+        run: php tests/quality_program_test.php
+
+      - name: Software bill of materials (CycloneDX)
+        run: php scripts/ci/sbom.php "$RUNNER_TEMP/opnmanager-sbom.cdx.json"
+
+      # Against the official CycloneDX 1.5 JSON schema (copied with pinned SHA-256s into scripts/ci/cyclonedx/). The
+      # validator first proves it rejects known-bad documents, so a broken check cannot report a valid SBOM.
+      - name: Validate the SBOM against the CycloneDX 1.5 schema
+        run: node scripts/ci/sbom_validate.mjs "$RUNNER_TEMP/opnmanager-sbom.cdx.json"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-cyclonedx
+          path: ${{ runner.temp }}/opnmanager-sbom.cdx.json
+          retention-days: 90
+
+  security-scanners:
+    # 3.128.0 (docs/ENGINEERING_STANDARDS.md). Both block; a scanner that cannot run fails the job, never passes it.
+    name: OSV-Scanner and Semgrep
+    # Pinned image: the Semgrep requirements are hashed wheels for this runner's CPython 3.12.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      # 3.129.0: every package a pull request adds, changes or removes (both lockfiles, runtime and development),
+      # listed in the summary; a new or changed package whose licence is not on the allowlist fails.
+      - name: Dependency change review
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: php scripts/ci/dependency_diff.php --base="$BASE" --summary="$GITHUB_STEP_SUMMARY"
+
+      # OSV-Scanner 2.7.1 (released 2026-11-09) and semgrep-rules at a commit from 2026-11-10, both SHA-256 verified.
+      # Semgrep 1.188.0 and every dependency install from scripts/ci/semgrep-requirements.txt with --require-hashes.
+      - name: Install OSV-Scanner, Semgrep and the Semgrep rules
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o osv-scanner https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64
+          curl -fsSL -o semgrep-rules.tgz https://codeload.github.com/semgrep/semgrep-rules/tar.gz/a5ad1714f00c9f7fde980cab0ea1d6dc6d414fd2
+          sha256sum -c - <<'SUMS'
+          fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8  osv-scanner
+          e5a7ec33035fc7707b87385cb99e1228c76b1604efe5439e92891f3005714cc3  semgrep-rules.tgz
+          SUMS
+          chmod +x osv-scanner
+          mkdir semgrep-rules && tar -xzf semgrep-rules.tgz -C semgrep-rules --strip-components=1
+          python3 --version
+          python3 -m pip install --quiet --no-deps --only-binary=:all: --require-hashes --target "$RUNNER_TEMP/semgrep" -r "$GITHUB_WORKSPACE/scripts/ci/semgrep-requirements.txt"
+
+      # Every package in both lockfiles (Composer and npm, direct and transitive) against the OSV database, which
+      # aggregates GitHub, PHP and npm advisories. Exit 1 = a known vulnerability; 127/128 = it could not scan.
+      - name: OSV-Scanner (composer.lock, package-lock.json)
+        run: '"$RUNNER_TEMP/osv-scanner" scan source --lockfile composer.lock --lockfile package-lock.json'
+
+      # Semgrep's PHP rules on every first-party PHP file. All 640 existing findings were reviewed and are in
+      # scripts/ci/semgrep-baseline.json (outcome by rule in docs/CODE_ASSURANCE.md); a new one fails.
+      - name: Semgrep (PHP rules, reviewed baseline)
+        env:
+          SEMGREP_SEND_METRICS: 'off'
+        run: |
+          export PYTHONPATH="$RUNNER_TEMP/semgrep" PATH="$RUNNER_TEMP/semgrep/bin:$PATH"
+          semgrep --version
+          php scripts/ci/semgrep_gate.php --rules="$RUNNER_TEMP/semgrep-rules/php/lang"
+
+  security-tests:
+    name: Security regression tests
+    runs-on: ubuntu-latest
+    # tests/bootstrap.php refuses any database not named opnsense_fw_test*.
+    env:
+      DB_NAME: opnsense_fw_test
+
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          # Bootstrap only: scripts/ci/db_credentials.sh replaces it with a random
+          # per-run password before any test runs (a service cannot read a step output).
+          MARIADB_ROOT_PASSWORD: ci-bootstrap
+          MARIADB_DATABASE: opnsense_fw_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+
+    # Every run step goes through scripts/ci/step_shell.sh (same bash flags as the default shell), which records
+    # each suite's result for the report at the end of the job.
+    defaults:
+      run:
+        shell: bash scripts/ci/step_shell.sh {0}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, sodium, openssl, xml, xmlwriter, gd, ldap
+          coverage: none
+
+      # The application needs its Composer dependencies at runtime - the
+      # two-factor enrolment page renders its QR with bacon/bacon-qr-code - so
+      # the suites that exercise those paths need them installed here too.
+      - name: Install Composer dependencies
+        run: composer install --no-dev --no-interaction --no-progress
+
+      # Credentials live in ~/.my.cnf (0600) and a private file, never in a
+      # command line, the log or an artifact. Removed by the last step.
+      - name: Database credentials (private, per run)
+        env:
+          CI_DB_BOOTSTRAP_PASSWORD: ci-bootstrap
+        run: scripts/ci/db_credentials.sh setup
+
+      - name: Configure environment
+        run: |
+          cat > .env <<EOF
+          DB_HOST=127.0.0.1
+          DB_NAME=opnsense_fw_test
+          DB_USER=root
+          APP_ENV=testing
+          EOF
+          printf 'DB_PASS=%s\n' "$(cat "$RUNNER_TEMP/opnmgr-db/password")" >> .env
+          chmod 600 .env
+          php scripts/generate_master_key.php
+          php scripts/sign_release.php --generate-key
+
+      - name: Load schema (clean install path)
+        run: |
+          # shellcheck disable=SC2016  # backticks are SQL identifiers, not command substitution
+          sed -e 's/`opnsense_fw`/`opnsense_fw_test`/g' database/schema.sql \
+            | mysql
+
+      # schema.sql records every migration it already contains, so the first
+      # migrate.php on a clean install applies nothing. Before 3.80.3 it re-ran
+      # every migration, and those stored their old defaults (raw shell on,
+      # admin MFA off). Regenerate schema.sql with scripts/generate_schema.sh
+      # when a migration is added or changed.
+      - name: Run migrations (must be a no-op on a fresh schema)
+        run: |
+          out="$(php scripts/migrate.php)"
+          echo "$out"
+          echo "$out" | grep -q '^Database is up to date' \
+            || { echo "FAIL: migrate.php applied migrations on a fresh schema.sql - regenerate it"; exit 1; }
+          if php scripts/migrate.php --status | grep -E 'PENDING|WARNING'; then
+            echo "FAIL: schema.sql baseline is missing a migration or has a stale checksum"; exit 1
+          fi
+
+      - name: Clean install stores secure defaults
+        run: |
+          q() { mysql -N opnsense_fw_test -e "SELECT value FROM settings WHERE name = '$1'"; }
+          test "$(q raw_command_enabled)" = "0"    || { echo "FAIL: raw_command_enabled is not 0"; exit 1; }
+          test "$(q require_mfa_for_admins)" = "1" || { echo "FAIL: require_mfa_for_admins is not 1"; exit 1; }
+          test "$(q agent_auth_mode)" = "require_signed" || { echo "FAIL: agent_auth_mode is not require_signed"; exit 1; }
+
+      - name: Migrations are idempotent
+        run: |
+          php scripts/migrate.php | grep -q '^Database is up to date'
+          test "$(php scripts/migrate.php --status | grep -c PENDING)" = "0"
+
+      - name: Security regression suite
+        run: php tests/security_test.php
+
+      - name: MSP model suite (roles, customers/sites, search)
+        run: php tests/msp_test.php
+
+      - name: Health and drift suite
+        run: php tests/health_drift_test.php
+
+      - name: Alerting and maintenance suite
+        run: php tests/alerting_test.php
+
+      - name: Fleet updates, bulk ops and config search suite
+        run: php tests/fleet_test.php
+
+      - name: AI redaction suite
+        run: php tests/ai_redaction_test.php
+
+      - name: Backup retention suite
+        run: php tests/backup_retention_test.php
+
+      - name: Command retry and reboot-loop suite
+        run: php tests/agent_command_retry_test.php
+
+      # A command waiting for an offline firewall is not a stuck command, and
+      # an install that replaces the agent can never report its own result.
+      - name: Stuck-command sweep suite
+        run: php tests/command_sweep_test.php
+
+      - name: Reboot state derivation suite
+        run: php tests/reboot_state_test.php
+
+      # Catches the class of bug where code names a column the schema does not
+      # have. Those names live in SQL strings and array keys, so nothing else in
+      # this pipeline reads them.
+      - name: Schema/code column contract
+        run: php tests/schema_columns_test.php
+
+      # The enrolment secret must stay Base32 and the QR must stay local. Both
+      # halves failed silently before: a wrong encoding just means the code
+      # never matches, and a third-party QR still renders a picture.
+      # 3.110.2: every firewall command goes through queue_firewall_command(); a direct insert fails this suite.
+      - name: Command queue routing suite
+        run: php tests/command_queue_routing_test.php
+
+      - name: Two-factor enrolment suite
+        run: php tests/twofactor_test.php
+
+      # security.sso: OpenID Connect sign-in against a fake identity provider built in the suite (real JWS verifier,
+      # RFC 7515 vectors, claim checks, state/PKCE/replay, linking, disabled accounts, break-glass local sign-in).
+      - name: Single sign-on (OIDC) suite
+        run: php tests/sso_oidc_test.php
+
+      # security.sso_saml_ldap: LDAP / Active Directory sign-in against a simulated directory (transport seam: TLS
+      # policy, empty-password refusal, filter escaping, entry count, groups, disabled accounts, lockout), and SAML 2.0
+      # against a throwaway IdP whose responses are signed with xmlseclibs (unsigned, wrong key, tampered, expired,
+      # audience, InResponseTo, replay and XSW variants refused; KeyInfo never a source of keys).
+      - name: Single sign-on (LDAP) suite
+        run: php tests/sso_ldap_test.php
+
+      - name: Single sign-on (SAML) suite
+        run: php tests/sso_saml_test.php
+
+      # A gated page that emits the header first cannot redirect, so its access
+      # decision degrades into a 200 carrying a truncated page.
+      - name: Auth ordering suite
+        run: php tests/auth_ordering_test.php
+
+      # Files the UI fetches, and files the server requires, must exist. Broad
+      # .gitignore rules and bulk deletions have removed several of both.
+      - name: Referenced files suite
+        run: php tests/referenced_files_test.php
+
+      # These scripts edit /conf/config.xml on a live customer firewall. The
+      # suite runs the generated shell against a sample configuration.
+      - name: Firewall policy suite
+        run: php tests/firewall_policy_test.php
+
+      # No installation-specific host, IP or SSH key may be compiled in. Over
+      # thirty files carried the maintainer's own, which pointed a self-hosted
+      # deployment's firewalls at a server its operator does not control.
+      - name: Server identity suite
+        run: php tests/server_identity_test.php
+
+      # agent.sh is the only place the agent's version is declared. A second
+      # literal in checkin.sh drifted eight releases behind and relabelled
+      # healthy agents as outdated on every forced check-in.
+      - name: Agent package suite
+        run: php tests/agent_package_test.php
+
+      # A clean install had no agent package yet showed the install command;
+      # every failure a staged package can have must be refused with a fix.
+      - name: Agent release staging suite
+        run: php tests/agent_release_staging_test.php
+
+      # The README path on a copy of the tree with only tracked files: fresh
+      # database, release built and signed, staged, command shown, installer
+      # verifies (verify-only), enrollment and first check-in.
+      - name: Clean manager to first firewall
+        env:
+          DB_NAME: opnsense_fw_test_clean
+          OPNMGR_TEST_MYSQL: mysql
+        run: php tests/clean_install_enrollment_test.php
+
+      # Customer-side checks on update rings: healthy rollout, offline probe,
+      # online firewall with a failed client path, CARP pair, tenant scoping.
+      - name: Customer checks suite
+        run: php tests/customer_checks_test.php
+
+      - name: Customer probe unit tests
+        run: python3 -I tools/opnmgr-probe/test_probe.py
+
+      - name: Customer probe end to end (real probe, local manager)
+        run: php tests/customer_probe_e2e_test.php
+
+      # The scheduled jobs page described five jobs, three of which had never
+      # been scheduled, behind an endpoint that was fatal on every request.
+      - name: Scheduled jobs suite
+        run: php tests/scheduled_jobs_test.php
+
+      # Alerting that cannot deliver has to say so. This installation recorded
+      # 911 failed notifications and not one delivery before anything surfaced
+      # it, and the reason was replaced with "Internal server error".
+      - name: Notification health suite
+        run: php tests/notification_health_test.php
+
+      # Statement counts for the dashboard, the firewall list and an agent check-in, at two fleet sizes: no
+      # per-firewall queries, bounded HTML, and ceilings that fail on a regression.
+      - name: Performance suite
+        run: php tests/performance_test.php
+
+      # Seeded-fleet guards (tests/lib/seed_perf_fleet.php, docs/PERFORMANCE.md): Security Center, the agent check-in and
+      # the agent health monitor do not grow with the fleet or with the objects reported, the alert evaluation stays
+      # under a per-firewall budget, batched profile and VPN-role resolution equal the per-firewall paths, scope holds,
+      # and migration 0080's indexes serve the prune queries. VPN topology (vpn.topology_scale): byte-identical to the
+      # old pairwise code on the seeded fleets, matching work linear in the fleet, technician scope through the API.
+      - name: Seeded fleet performance suite
+        run: php tests/perf_fleet_test.php
+
+      # Customizable dashboard (3.103.0): widget registry, strict layout validation, per-user layouts with revision
+      # checks and ownership, recovery of unreadable layouts, templates (versions, roles, locks), scoped widget data,
+      # and the dashboard endpoints' session, CSRF and capability checks.
+      - name: Dashboard suite
+        run: php tests/dashboard_test.php
+
+      # Optional two-person approval (3.104.0): impact classification, planner cannot approve when required,
+      # re-planners count, the system never does, audit records, page and settings permissions.
+      - name: Two-person approval suite
+        run: php tests/two_person_test.php
+
+      # VPN Manager: WireGuard remote access planned and applied through the policy pipeline (keys, plans on the
+      # OPNsense fixtures, revoke / rotate / remove, clashes, permissions, no client private key stored).
+      - name: VPN remote access suite
+        run: php tests/vpn_remote_access_test.php
+
+      # VPN Manager: WireGuard site-to-site links and all-or-nothing deployments (both sides confirmed only after a
+      # handshake on both; one failure or no handshake rolls both back).
+      - name: VPN site-to-site suite
+        run: php tests/vpn_site_to_site_test.php
+
+      # Security Center profiles: catalog, compile, plans on a real configuration, overrides and mandatory controls,
+      # one profile per firewall, versions, export/import, wizard, pages and permissions.
+      - name: Security profiles suite
+        run: php tests/security_profiles_test.php
+
+      # Emergency blocking: validation, scope, readiness, confirmation-based status, undo, expiry, and the device
+      # scripts executed in a sandbox (add, persist, undo with shared entries, timed expiry, restore after reboot).
+      - name: Emergency blocking suite
+        run: php tests/emergency_block_test.php
+
+      # Exposure and risk scoring: checks on real configurations, deterministic score, unknown counted as risk,
+      # weights, accepted risks, history, scope, pages and the customer report.
+      - name: Exposure scoring suite
+        run: php tests/exposure_scoring_test.php
+
+      # VPN designer: design pairs, allocation across a design, cross-link conflicts, one coordinated
+      # site-to-site deployment per link, permissions and page.
+      - name: VPN designer suite
+        run: php tests/vpn_designer_test.php
+
+      # Saved VPN designs (3.119.0): customer isolation with two customers and scoped technicians (list, open,
+      # overwrite, update, copy, delete), per-customer names, migration 0064 backfill, and input/size limits.
+      - name: VPN design isolation suite
+        run: php tests/vpn_design_isolation_test.php
+
+      # Job outcomes: every queued firewall action maps to a platform capability, and a job that fails is
+      # recorded as failed (the 3.100.1 backup regression).
+      - name: Job outcome suite
+        run: php tests/job_outcome_test.php
+
+      # Traffic, CPU, memory, disk and latency charts: values from seeded rows, aggregation, ranges, empty data,
+      # bad ids, logged-out callers and customer scope (health.charts).
+      - name: Health charts suite
+        run: php tests/health_charts_test.php
+
+      # Snyk scan of the manager's own code, against a stand-in CLI: selection, fixture parsing, runner end to end,
+      # no token on any command line, refusal without a token, page permissions and CSRF (secmon.snyk).
+      - name: Snyk scan suite
+        run: php tests/snyk_scan_test.php
+      - name: Verify Snyk installer against offline fixtures
+        run: python3 tests/snyk_installer_test.py
+      - name: Check the OSS Scanner base image pin
+        run: python3 tests/scanner_image_test.py
+
+      # In-app manager update: deploy/opnmgr-update-wrapper run against a sandbox origin, checkout and production
+      # directory; the update steps and their failure handling; admin and CSRF gates (install.self_update).
+      - name: Manager self-update suite
+        run: php tests/system_update_test.php
+
+      # PHP security of the manager (security.php_runtime): the verdict from recorded facts (Ubuntu revisions and
+      # origins, third-party packages, source builds, unsupported branches, held packages, stale data), Debian version
+      # ordering against dpkg, php.net data validation, deduplicated notification, and deploy/opnmgr-php-remediate run
+      # against stand-ins for dpkg, APT, systemctl and php-fpm. No network, nothing installed on the runner.
+      - name: PHP security suite
+        run: php tests/php_security_test.php
+
+      # OpenVPN remote access: PKI verified with openssl, the plan against the 26.7 fixtures (CA without its key,
+      # certificate, tls-crypt key, instance, blocks), collisions, revoke/reissue/remove, secrets, pages and roles.
+      - name: OpenVPN remote access suite
+        run: php tests/vpn_openvpn_test.php
+      - name: VPN IPsec site-to-site suite
+        run: php tests/vpn_ipsec_test.php
+      # OpenVPN site-to-site: per-link PKI verified with openssl, both sides' plans (server: CA, certificate, tls-crypt
+      # key, p2p instance on a /30, override with the client's networks, WAN and OpenVPN rules; client: instance pointed
+      # at the server), all-or-nothing link check, outside device profile shown once, collisions, removal, secrets, roles.
+      - name: VPN OpenVPN site-to-site suite
+        run: php tests/openvpn_site_to_site_test.php
+
+      # Editing WireGuard peers made by hand on the firewall: hand-made listing (OPNManager's own excluded), validation,
+      # the plan changes exactly the target peer (DOM comparison), keys untouched, refusals at plan time, permissions.
+      - name: VPN hand-made peers suite
+        run: php tests/vpn_hand_made_test.php
+
+      # Adding a client to a WireGuard instance made by hand on the firewall (VPN client setup wizard): which instances
+      # are offered, validation, the plan adds one peer and changes nothing else (C14N), the configuration matches the
+      # plan, read-back, keys never stored in clear, refusals at plan time, wizard and page permissions.
+      - name: VPN hand-made clients suite
+        run: php tests/vpn_hand_made_add_test.php
+
+      # Users for OpenVPN and IPsec remote-access servers made by hand on the firewall: discovery and reasons, an EAP
+      # secret (IPsec), a client certificate signed by the server's CA and/or a local user without privileges (OpenVPN),
+      # nothing else changed (C14N), read-back, no password or key stored in clear, refusals, wizard and page permissions.
+      - name: VPN hand-made users suite
+        run: php tests/vpn_hand_made_users_test.php
+
+      # Editing IPsec tunnels and OpenVPN instances made by hand on the firewall (Swanctl and legacy phase 1/2, MVC and
+      # legacy OpenVPN): discovery, validation, the plan changes exactly the edited objects (XPath, C14N), pre-shared key
+      # rotation encrypted and never in a plan, page or log, refusals at plan time, preview, CSRF, permissions.
+      - name: VPN hand-made IPsec and OpenVPN suite
+        run: php tests/vpn_hand_made_other_test.php
+
+      # Firewall rule editor (policy.rules_editor): add/edit/enable/disable/delete/move OPNsense filter rules as policy
+      # plans (MVC and legacy), field validation against the stored configuration, the anti-lockout guard, read-back
+      # idempotence, two-person impact, lab-only apply, pfSense refused, permission, CSRF, customer scope, audit.
+      - name: Firewall rule editor suite (policy.rules_editor)
+        run: php tests/rules_editor_test.php
+      # Firewall certificates through the OPNsense ACME client plugin: domain validation (IDNA, wildcards only with
+      # DNS-01), plugin presence from the stored configuration, the rendered plugin configuration for each option (XPath,
+      # C14N, read-back), DNS credentials encrypted and masked in plans, pages and the audit log, preview-only outside
+      # lab firewalls, two-person impact, permission, scope and CSRF.
+      - name: Firewall ACME certificates suite
+        run: php tests/firewall_acme_test.php
+
+      # IPsec remote access (road warrior): validation, server certificate, the plan against the 26.7 fixtures (pool,
+      # IKEv2 responder, pubkey + EAP-MSCHAPv2, child, EAP secrets, aliases, enc0 and WAN rules), collisions, user and
+      # server removal, secrets never stored in clear, pages and roles.
+      - name: VPN IPsec remote access suite
+        run: php tests/ipsec_remote_access_test.php
+
+      # VPN client setup wizard: one page for a new remote-access client (firewall in scope, a server that exists,
+      # the existing add-client form posted to the existing action), client-app links on the wizard and result pages.
+      - name: VPN client setup wizard suite
+        run: php tests/vpn_client_wizard_test.php
+
+      # Per-tunnel "tunnel down" alerts: defaults by role (site-to-site on, clients off), switches, precedence, the
+      # evaluator (dry run), the VPN tab and the endpoint's permission, scope and CSRF checks.
+      - name: VPN tunnel alerts suite
+        run: php tests/vpn_alerts_test.php
+
+      # A call to a function that does not exist is a fatal that only appears
+      # when that line is reached. verify2fa.php called clear2FA() on a correct
+      # code; two-factor could not be completed by anyone.
+      - name: Undefined functions suite
+        run: php tests/undefined_functions_test.php
+
+      # Settings changes were not audited at all, and the SMTP dialog both
+      # printed the stored password into the page and wiped it on a blank save.
+      - name: Settings audit suite
+        run: php tests/settings_audit_test.php
+
+      # users.is_active sat in the schema with nothing reading it, so setting
+      # it to 0 looked like disabling an account and did nothing.
+      - name: Account status suite
+        run: php tests/account_status_test.php
+
+      # manage_ssh_keys.php gated on a function defined nowhere: POST failed
+      # closed and GET was not gated at all, returning SSH key fingerprints to
+      # anyone who could reach the server.
+      - name: Endpoint authorisation suite
+        run: php tests/endpoint_authz_test.php
+
+      # Signed in is not allowed: every login-gated page that writes, queues or
+      # executes must also check a role (readonly could create admins pre-3.80.1).
+      - name: Role gate suite
+        run: php tests/role_gate_test.php
+
+      # 3.81.3: firewall-supplied values escaped, tunnels on loopback, no
+      # root-equivalent sudo rules, enrolment never rewrites a firewall.
+      - name: 3.81.3 hardening suite
+        run: php tests/hardening_3_81_3_test.php
+
+      # Two editors for one set of mail settings is how they drifted apart,
+      # one of them leaking the stored password and wiping it on a blank save.
+      - name: SMTP settings suite
+        run: php tests/smtp_settings_test.php
+
+      # require_mfa_for_admins sat in the settings table with nothing reading
+      # it, so turning it on stored a 1 and changed no behaviour.
+      - name: MFA requirement suite
+        run: php tests/mfa_requirement_test.php
+
+      # Restore has never been performed, so the script that would run on a
+      # customer's firewall had never been executed by anything. This runs it
+      # with curl and configctl stubbed.
+      - name: Config restore suite
+        run: php tests/config_restore_test.php
+
+      # The manager half of a restore: endpoint gate, every validation refusal, the start (snapshot + restore
+      # queued) and reconciliation on evidence (command outcome, check-in after dispatch, verification window).
+      - name: Config restore flow suite
+        run: php tests/config_restore_flow_test.php
+
+      # Agent request signing is verified, provisioned and policy-controlled
+      # server-side, and no released agent can produce a signature.
+      - name: Agent signing suite
+        run: php tests/agent_signing_test.php
+
+      # Two properties that hold today and are easy to lose one line at a time:
+      # no query built by interpolation, and nothing a firewall reports
+      # rendered unescaped in an administrator's browser.
+      - name: Injection guard suite
+        run: php tests/injection_guard_test.php
+
+      # Four tables were 96% of the database after nine months of watching two
+      # firewalls, and nothing had ever pruned them.
+      - name: Telemetry retention suite
+        run: php tests/telemetry_retention_test.php
+
+      # A signature computed wrongly is worse than none: compatibility mode
+      # verifies whenever one is present, so a malformed one refuses the
+      # check-in. This runs the agent's own shell functions.
+      - name: Agent request signing suite
+        run: php tests/agent_request_signing_test.php
+
+      # 3.79: mixed-fleet platform layer and the security fixes in the same
+      # release.
+      - name: Platform detection, capabilities and dispatch suite
+        run: php tests/platform_test.php
+
+      - name: Platform handling through the check-in endpoint
+        run: php tests/platform_checkin_test.php
+
+      # Check-in branches: command results (speed test, firmware), network/reboot variants, chart telemetry,
+      # firmware update state, interval, firmware request and cleanup delivery.
+      - name: Agent check-in paths suite
+        run: php tests/agent_checkin_paths_test.php
+
+      - name: pfSense agent suite
+        run: php tests/pfsense_agent_test.php
+
+      # The pfSense telemetry collector run end to end against stand-in pfSense includes and FreeBSD tools.
+      - name: pfSense collector suite
+        run: php tests/pfsense_collector_test.php
+
+      # pfSense agent 1.0.5: the check-in status it records, and the dashboard widget and Status page that show it,
+      # rendered against stand-ins for pfSense's GUI includes (escaping, read-only, privilege).
+      - name: pfSense status page suite
+        run: php tests/pfsense_status_page_test.php
+
+      # pfSense install at parity with OPNsense: build, staging, readiness, the
+      # signed manifest, the installer under a fake root with stubbed tools
+      # (install, upgrade, checksum refusal, OPNsense refused, uninstall) and the
+      # per-platform commands on Add Firewall, Settings and a firewall's page.
+      - name: pfSense install suite
+        run: php tests/pfsense_install_test.php
+
+      # Installing the agent on a new firewall, both platforms: Add Firewall's
+      # guide, one-step OPNsense enrolment (installer run under sh with stubs),
+      # the OPNsense uninstaller under a fake root, and a pending firewall's page
+      # per role and customer scope.
+      - name: Agent install guide suite
+        run: php tests/agent_install_guide_test.php
+
+      - name: Enrollment installer suite
+        run: php tests/enrollment_script_test.php
+
+      - name: Session revocation suite
+        run: php tests/session_revocation_test.php
+
+      - name: Agent reset authorisation suite
+        run: php tests/agent_reset_authz_test.php
+
+      - name: Role gate behaviour suite
+        run: php tests/role_gate_behaviour_test.php
+
+      - name: Secure defaults and enrolment-bound claim suite
+        run: php tests/secure_defaults_test.php
+
+      # require_signed by default; missing/invalid config never downgrades.
+      - name: Agent authentication policy suite
+        run: php tests/agent_auth_policy_test.php
+
+      # Agit8or Connect against a simulated Clientst0r peer (vendored SDK).
+      - name: Agit8or Connect suite
+        run: php tests/agit8or_connect_test.php
+
+      # customer-directory/1 (3.138.0): import and export of customers with simulated ClientSt0r hubs.
+      - name: Agit8or Connect customer directory suite
+        run: php tests/connect_directory_test.php
+
+      # The ClientSt0r hub (3.138.0): ticket events through Sync::apply, correlation, health/posture, timing, pages.
+      - name: Agit8or Connect hub suite
+        run: php tests/connect_hub_test.php
+
+      # Vendored SDK units no other suite runs: audit chain/exports, extensions, DPoP nonces, rotation, destinations,
+      # Quick Connect helpers, and catalog validation/release verification on tampered copies.
+      - name: Agit8or Connect SDK units suite
+        run: php tests/connect_sdk_units_test.php
+
+      # Quick Connect with OPNManager as the responder (qc_authorize page, qc_exchange, temporary source rule)
+      # against a simulated initiator and the published qc-*.json vectors.
+      - name: Agit8or Connect Quick Connect responder suite
+        run: php tests/connect_qc_responder_test.php
+
+      # Security Center threat-intelligence engine against a simulated feed server.
+      - name: Security feeds suite
+        run: php tests/security_feeds_test.php
+
+      # IP reputation enforcement: composition, rendering on all fixtures, list endpoint.
+      - name: Security reputation suite
+        run: php tests/security_reputation_test.php
+
+      # Blocked-connection telemetry: agent collector (python3) and manager ingest, dashboard, report.
+      - name: Block telemetry suite
+        run: php tests/block_telemetry_test.php
+
+      # Network protections: UPnP off, remote logging (security profile protections).
+      - name: Security network protections suite
+        run: php tests/security_network_protections_test.php
+
+      # DNS filtering: Unbound blocklist component on the fixtures, domain list endpoint, page.
+      - name: Security DNS filtering suite
+        run: php tests/security_dns_test.php
+
+      # Security reports (Customer Reports security sections) and the Exceptions page.
+      - name: Security reports suite
+        run: php tests/security_reports_test.php
+
+      # Geographic restrictions: arithmetic, dataset pipeline, composition, rendering.
+      - name: Security GeoIP suite
+        run: php tests/security_geo_test.php
+
+      # Sites and firewall map locations (customer/site address, manual, WAN IP fallback).
+      - name: Firewall location suite
+        run: php tests/firewall_location_test.php
+
+      # MSPZero design system: generated tokens, contrast, no CDN, drift ceilings, navigation, shell.
+      - name: Design tokens are current
+        run: php scripts/build_design_tokens.php --check
+
+      - name: Design system suite
+        run: php tests/design_system_test.php
+
+      # Accessibility patterns found by the axe-core run (scripts/ui_check.js UI_AXE=1, needs a browser), pinned in source.
+      - name: Accessibility suite
+        run: php tests/accessibility_test.php
+
+      # One enrolment token, one agent - with several requests racing for it.
+      - name: Enrolment token concurrency suite
+        run: php tests/enrollment_race_test.php
+
+      # Legacy installer retired, no MAC-derived claim, no re-pin of a live
+      # agent, atomic restore-token burn, upload bounds, Gemini key header,
+      # read-only get_ssh_public_key, first claim bound to the enrolment token
+      # (agent 1.9.5 enrolment proof).
+      - name: Enrolment and agent endpoint hardening suite
+        run: php tests/enrollment_hardening_test.php
+
+      # Agent 1.9.5 verifies the signed release manifest itself: the Python
+      # verifier against libsodium, self_update.sh through the real installer
+      # (verify-only, local fixtures), and the per-capability update offer.
+      - name: Agent manifest verification suite
+        run: php tests/agent_manifest_verify_test.php
+
+      # GitHub issue #77: the GUI agent update on officially installed (tar) agents. Runs the generated update
+      # command, the real installer and update_apply.sh with sh against a fake firewall root (FreeBSD tools stubbed):
+      # upgrade, pkg-registered refusal, rollback to exact bytes and modes, bad signature, checksum mismatch,
+      # downgrade, interrupted install and rollback, concurrency, and FAILED/COMPLETED recording via agent_checkin.php.
+      - name: Agent update (tar install, transactional) suite
+        run: php tests/agent_update_tar_test.php
+
+      # No secret is stored in plaintext because the master key is unusable.
+      - name: Master key refusal suite
+        run: php tests/crypto_refusal_test.php
+
+      - name: Bandwidth test suite
+        run: php tests/speedtest_test.php
+
+      # 3.111.0: agent 1.9.3 CPU / DNS / package telemetry - parsers on production output, background pkg refresher.
+      - name: Agent telemetry suite
+        run: php tests/agent_telemetry_test.php
+
+      # agent.checkin_efficiency: agent 1.9.9's real check-in loop (agent.sh + health_collect.py) against stubbed
+      # FreeBSD tools - commands and Python interpreters per check-in, update-check and latency cadence, caches that
+      # follow their sources, payload compatibility through agent_checkin.php, last-known values for sections a
+      # check-in does not carry (no false alerts), and the plugin's uninstall script outside /tmp.
+      - name: Agent check-in efficiency suite
+        run: php tests/agent_checkin_efficiency_test.php
+
+      # secmon.firewall_cve: agent 1.9.4 pkg audit parsers and refresher, signed check-in ingestion, widget, details
+      # page, Security Center, opt-in alert condition.
+      - name: Vulnerable packages suite
+        run: php tests/firewall_vulns_test.php
+
+      # 3.131.0: CISA KEV and FIRST EPSS for reported CVEs - parsers, download refusal rules and back-off, the panel,
+      # Security Center, widget, API, the opt-in known-exploited alert and the dependency audit's marks (no network).
+      - name: Exploitation data (KEV/EPSS) suite
+        run: php tests/cve_intel_test.php
+
+      # 3.108.1: the remote-access popup must not exhaust PHP-FPM (session lock held across endless event streams).
+      - name: Tunnel session suite
+        run: php tests/tunnel_session_test.php
+
+      # 3.115.0: separate origin for firewall web UIs (security.tunnel_origin): hand-over, grant cookie, 404 elsewhere.
+      - name: Tunnel origin suite
+        run: php tests/tunnel_origin_test.php
+
+      # Until 2026-11-30 these 34 suites existed but no workflow ran them, so
+      # policy templates, VPN topology, customer reports, integrations and the
+      # agent lifecycle had no CI coverage at all. docs/roadmap.json may only
+      # cite a test that this file runs (scripts/dev_status.php enforces it).
+      - name: Agent lifecycle suites (rollout, auto-update, supervision, repair)
+        run: |
+          php tests/agent_rollout_test.php
+          php tests/agent_auto_update_test.php
+          php tests/agent_supervision_test.php
+          php tests/agent_repair_test.php
+          php tests/agent_reinstall_command_test.php
+          php tests/agent_log_hygiene_test.php
+
+      - name: Tunnel and SSH host key suites
+        run: |
+          php tests/tunnel_forward_test.php
+          php tests/tunnel_port_reconcile_test.php
+          php tests/ssh_host_key_test.php
+
+      - name: Policy template suites
+        run: |
+          php tests/policy_model_test.php
+          php tests/policy_render_test.php
+          php tests/policy_deploy_test.php
+          php tests/policy_device_test.php
+
+      - name: VPN topology, probe, idle and IPv6 routes suites
+        run: |
+          php tests/vpn_topology_test.php
+          php tests/vpn_probe_test.php
+          php tests/vpn_idle_test.php
+          # 3.121.0 (vpn.ipv6_routes): IPv6 tunnel networks and the per-firewall routing view.
+          php tests/vpn_ipv6_routes_test.php
+          # vpn.ipv6_routes: agent 1.9.6 kernel routing table (parsers, cadence, cap, signed ingestion, page) and
+          # family-aware IPv6 diagnostics (IPv4 findings pinned to the recorded pre-change results).
+          php tests/vpn_routes_live_test.php
+          php tests/vpn_ipv6_diagnostics_test.php
+          # vpn.topology_scale: indexed matching and diagnostics are byte-identical to the old pairwise code
+          # (tests/lib/vpn_topology_reference.php) on every fixture, 400 random fleets and damaged endpoints.
+          php tests/vpn_topology_scale_test.php
+
+      - name: Customer report suites
+        run: |
+          php tests/report_metrics_test.php
+          php tests/report_jobs_test.php
+          php tests/report_pdf_test.php
+          php tests/report_web_test.php
+
+      # m0nitor connector (integ.m0nitor): signed findings in, healthz test and firewall links out, against a local stand-in.
+      - name: Integration suites (outbox, webhooks, ticket sync, m0nitor connector)
+        run: |
+          php tests/integration_pipeline_test.php
+          php tests/integration_tickets_test.php
+          php tests/m0nitor_connector_test.php
+
+      # Integration screens and cron jobs end to end: role, CSRF and customer scope on every page and action, secret
+      # masking, validation, delivery retries and dead letters, endpoint-address acceptance, the status poller.
+      - name: Integration pages and cron suite
+        run: php tests/integrations_pages_test.php
+
+      - name: AI scan suites
+        run: |
+          php tests/ai_scan_findings_test.php
+          php tests/ai_rule_digest_test.php
+          php tests/ai_model_selection_test.php
+          php tests/log_analysis_detail_test.php
+          php tests/scheduled_scan_test.php
+          php tests/dashboard_scan_grade_test.php
+
+      - name: Firewall rule viewer suite (policy.rules_ui)
+        run: php tests/rules_viewer_test.php
+
+      - name: Alerting detail suites (policies, certificates, SMTP delivery)
+        run: |
+          php tests/alert_policy_test.php
+          php tests/certificate_alert_test.php
+          php tests/smtp_delivery_test.php
+          php tests/smtp_conversation_test.php
+          php tests/alert_conditions_test.php
+
+      - name: CSRF callers, WAN address and migration idempotence suites
+        run: |
+          php tests/csrf_callers_test.php
+          php tests/wan_address_test.php
+          php tests/migration_idempotence_test.php
+
+      - name: Development status suite
+        run: php tests/dev_status_test.php
+
+      # 3.82.0: the roadmap's deficiencies, fixed. Each suite names the
+      # defect it pins in its header.
+      - name: Roadmap deficiency suites (3.82.0)
+        run: |
+          php tests/system_backup_test.php
+          php tests/drift_refresh_test.php
+          php tests/campaign_tick_test.php
+          php tests/window_updates_test.php
+          php tests/carp_split_brain_test.php
+          php tests/ha_pairs_test.php
+          php tests/scope_pages_test.php
+          php tests/pushover_test.php
+          php tests/host_wrappers_test.php
+          php tests/user_documentation_test.php
+          php tests/cron_schedule_test.php
+
+      # End-to-end integration suites against the test database, with the outside world simulated on 127.0.0.1 or by
+      # stand-ins on PATH: AI model discovery from a local Ollama stand-in (ai.models), Pushover delivery from the real
+      # alert evaluator to a local Pushover stand-in (incident.legacy_alerts), the manager certificate page through
+      # sudo and the shipped certbot wrapper (cert.manager_acme), and the installer against a real database it creates
+      # and drops, opnsense_fw_test_install (install.installer, its own step below).
+      - name: Integration suites (AI models, OpenAI request, report AI summary, Pushover delivery, ACME page, customer portal)
+        env:
+          OPNMGR_TEST_MYSQL: mysql
+        run: |
+          php tests/ai_models_discovery_test.php
+          php tests/ai_openai_request_test.php
+          php tests/report_ai_cron_test.php
+          php tests/pushover_delivery_test.php
+          php tests/acme_page_test.php
+          # msp.tenant_logins: every web script refuses a customer session except the portal; cross-tenant ids 404;
+          # customer logins off = no sign-in; API tokens refused (docs/CUSTOMER_PORTAL.md).
+          php tests/customer_portal_test.php
+      # Its own database: the suite creates and drops opnsense_fw_test_install (never the shared opnsense_fw_test).
+      - name: Installer with a real database (install.installer)
+        env:
+          DB_NAME: opnsense_fw_test_install
+          OPNMGR_TEST_MYSQL: mysql
+        run: php tests/installer_db_test.php
+
+      # Customer scope on fleet lists, search, audit log, config search, drift,
+      # bulk operations and policy template objects; config secrets are never
+      # shown or searchable.
+      - name: Scoped lists and masked configuration secrets
+        run: php tests/scope_lists_test.php
+
+      # Firewall groups (fleet.groups): customer scope (out-of-scope groups answer like missing ones), group.manage,
+      # CSRF, validation, the fleet list, dashboard and bulk-operation group filters; groups never touch firewalls.
+      - name: Firewall groups suite
+        run: php tests/firewall_groups_test.php
+
+      - name: Approved command catalogue gates the raw shell (3.83.0)
+        run: php tests/approved_commands_test.php
+
+      - name: Customer scope on id-taking API endpoints; internal catalogue actions
+        run: php tests/scope_api_test.php
+
+      # Second source review of 2026-12-15 (docs/SECURITY_REVIEW_2026-12-15b.md): proxy queue credentials, GET CSRF on
+      # tunnel reset, inbound webhook replay, ssh option injection, XSS from firewall/model output, maintenance windows,
+      # policy deployments, campaigns and fleet status endpoints in customer scope, Apache deny rules.
+      - name: Security review 2026-12-15b regression suite
+        run: php tests/security_review_b_test.php
+
+      # Items the 2026-12-15 reviews deferred: Ollama SSRF guard, GeoIP over HTTPS / opt-in, login timing, customer
+      # creation scope, documentation HTML allowlist, nonce CSP, report_run exit code, backup health boundary, event
+      # retention and check-in log sampling.
+      - name: Deferred security and operations items
+        run: php tests/deferred_security_ops_test.php
+
+      # api/ endpoint coverage (docs/COVERAGE_GAPS.md): each endpoint driven anonymously, per role and in customer scope,
+      # with CSRF, input validation, output shape and no secrets in output. Agent endpoints are signed as the agent
+      # signs (replay, stale clock, wrong secret, another firewall's id). Host programs are PATH stand-ins.
+      - name: api/ agent-facing endpoints
+        run: php tests/api_agent_endpoints_test.php
+      - name: api/ administration queue and staff readers
+        run: php tests/api_admin_queue_test.php
+      - name: api/ host-command endpoints (tunnels, SSH install, nginx)
+        run: php tests/api_host_commands_test.php
+      - name: api/ GeoIP, updates and backups
+        run: php tests/api_geoip_updates_backups_test.php
+      - name: api/ administrative actions and settings tests
+        run: php tests/api_admin_actions_test.php
+      # Second api/ pass: success paths on test-DB fixtures, every refusal, customer scope, real database failures
+      # (the table an endpoint reads is renamed for one request) and signed agent requests. Remote services are local
+      # stand-ins on 127.0.0.1 or a closed local proxy; host programs are PATH stand-ins.
+      - name: api/ AI scan and AI settings
+        run: php tests/api2_ai_test.php
+      - name: api/ speed test endpoints
+        run: php tests/api2_speedtest_test.php
+      - name: api/ tunnel administration
+        run: php tests/api2_tunnels_test.php
+      - name: api/ command and request queues
+        run: php tests/api2_queue_test.php
+      - name: api/ per-firewall actions and dashboard layouts
+        run: php tests/api2_firewall_actions_test.php
+      - name: api/ monitoring and maintenance endpoints
+        run: php tests/api2_monitoring_test.php
+      - name: api/ page and agent readers
+        run: php tests/api2_readers_test.php
+      # Coverage of pages and jobs no suite loaded (docs/COVERAGE_GAPS.md): sign-in, second factor, logout and
+      # session limits over real HTTP; agent authentication and Security Center pages per role and customer scope.
+      - name: Sign-in, session and second-factor flows
+        run: php tests/auth_flows_test.php
+      - name: Agent authentication and Security Center pages
+        run: php tests/pages_security_test.php
+      # Admin pages (alerts, AI settings secrets and CSRF, fail2ban, PDF, logs, settings) and firewall configuration
+      # pages: roles, CSRF, customer scope on ids, stubbed shell-outs.
+      - name: Admin pages suite
+        run: php tests/pages_admin_test.php
+      - name: Firewall configuration pages suite
+        run: php tests/pages_firewall_config_test.php
+      # Backup jobs run as real processes with stub binaries: failures are recorded as failures, the nightly retry,
+      # retention floor, delete/restore endpoints. Cron jobs and maintenance scripts likewise.
+      - name: Backup jobs suite
+        run: php tests/backup_jobs_test.php
+      - name: Cron jobs suite
+        run: php tests/cron_jobs_test.php
+      # Maintenance scripts no suite ran (docs/COVERAGE_GAPS.md), as real processes with PATH stand-ins for ssh, ps, ss,
+      # sudo, curl and ssh-keyscan: tunnel/SSH key tools, admin creation, host key pinning, install checks, rollout,
+      # and the cron jobs that were never loaded.
+      - name: SSH and tunnel maintenance scripts suite
+        run: php tests/scripts_ssh_tools_test.php
+      - name: Other maintenance scripts and unloaded cron jobs suite
+        run: php tests/scripts_misc_test.php
+
+      # Public REST API v1 (api.public): bearer tokens only (hash stored, shown once, password + 2FA to create),
+      # expiry, revocation, deactivated users, customer scope (byte-identical 404s), current role and scope per
+      # request, no session authority, no secrets in output, rate limits, pagination bounds, spec = routes.
+      - name: Public API suite
+        run: php tests/public_api_test.php
+
+      # Connect outbound address policy, Connect front controller and Quick Connect callback, the legacy update
+      # endpoints (version order, SQL quoting, input validation) and public API library edges.
+      - name: Connect and update endpoint suite
+        run: php tests/inc_connect_public_api_test.php
+
+      # inc/ files no other suite loads: enrollment key, SSH host key options, firmware API client, agent scheduler,
+      # documentation change records, AI scan widget, retired includes.
+      - name: Library files without other coverage
+        run: php tests/inc_unloaded_files_test.php
+
+      # Root pages with the most uncovered code (docs/COVERAGE_GAPS.md): the firewall list and firewall page (filters,
+      # paging, health sort, alert policy, configuration form in customer scope), the tunnel reverse proxy against a
+      # local stand-in web UI, single sign-on settings, dashboard templates, incidents, fleet health and fleet updates.
+      - name: Fleet pages suite
+        run: php tests/pages2_fleet_test.php
+      - name: Tunnel reverse proxy suite
+        run: php tests/pages2_tunnel_proxy_test.php
+      - name: Administration pages suite (single sign-on, templates, release docs)
+        run: php tests/pages2_admin_test.php
+      - name: Operations pages suite (incidents, fleet health, fleet updates)
+        run: php tests/pages2_operations_test.php
+
+      - name: Branding logo is re-encoded and stored, never written to the web root (3.84.0)
+        run: php tests/branding_logo_test.php
+
+      - name: Release manifest signs and verifies
+        run: |
+          # downloads/ is gitignored (release artifacts are large binaries and
+          # are not kept in version control), so CI builds a fixture artifact
+          # and exercises the real sign -> verify -> tamper-detection path
+          # against it.
+          mkdir -p downloads/plugins
+          printf 'AGENT_VERSION="9.9.9"\necho ci-fixture\n' > downloads/agent.sh
+          printf 'ci-fixture-package' > downloads/plugins/os-opnmanager-agent-9.9.9.tar.gz
+          echo '9.9.9' > downloads/AGENT_VERSION.txt
+
+          php scripts/sign_release.php --publish
+          php scripts/sign_release.php --verify
+
+          # A modified artifact must fail verification. If this passes, the
+          # checksum check is not actually doing anything.
+          printf 'tampered' >> downloads/plugins/os-opnmanager-agent-9.9.9.tar.gz
+          if php scripts/sign_release.php --verify; then
+            echo "FAIL: verification passed after tampering with an artifact"
+            exit 1
+          fi
+          echo "Tampered artifact correctly rejected."
+
+          # A modified manifest body must fail the signature check. Mutate it
+          # through a JSON parse rather than sed, so the test does not silently
+          # pass because the file's formatting changed.
+          php scripts/sign_release.php --publish
+          # shellcheck disable=SC2016  # PHP code: $ is PHP, not the shell
+          php -r '
+            $f = "downloads/manifest.json";
+            $e = json_decode(file_get_contents($f), true);
+            $e["manifest"] = str_replace("\"size\":", "\"size\":1", $e["manifest"]);
+            file_put_contents($f, json_encode($e));
+          '
+          if php scripts/sign_release.php --verify; then
+            echo "FAIL: verification passed after tampering with the manifest"
+            exit 1
+          fi
+          echo "Tampered manifest correctly rejected." 
+
+      - name: Test report
+        if: always()
+        env:
+          OPNMGR_REPORT_JOB: security-tests
+        run: php scripts/ci/test_report.php "$RUNNER_TEMP/junit-security-tests.xml"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: test-report-security-tests
+          path: ${{ runner.temp }}/junit-security-tests.xml
+          retention-days: 30
+
+      - name: Remove database credentials
+        if: always()
+        run: scripts/ci/db_credentials.sh cleanup
+
+  coverage:
+    # Coverage is measured here, in its own job, so every other job keeps `coverage: none` and its speed. It runs
+    # the suites the security-tests job runs (scripts/ci/coverage.php reads them from this file) under pcov and
+    # reports line coverage; the suites are gated by security-tests, so a failure here is reported, not re-gated.
+    # See docs/CODE_ASSURANCE.md.
+    name: Code coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DB_NAME: opnsense_fw_test
+
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          # Bootstrap only: scripts/ci/db_credentials.sh replaces it with a random
+          # per-run password before any test runs (a service cannot read a step output).
+          MARIADB_ROOT_PASSWORD: ci-bootstrap
+          MARIADB_DATABASE: opnsense_fw_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, sodium, openssl, xml, xmlwriter, gd, ldap
+          coverage: pcov
+
+      - name: Install Composer dependencies
+        run: composer install --no-dev --no-interaction --no-progress
+
+      - name: Database credentials (private, per run)
+        env:
+          CI_DB_BOOTSTRAP_PASSWORD: ci-bootstrap
+        run: scripts/ci/db_credentials.sh setup
+
+      - name: Configure environment
+        run: |
+          cat > .env <<EOF
+          DB_HOST=127.0.0.1
+          DB_NAME=opnsense_fw_test
+          DB_USER=root
+          APP_ENV=testing
+          EOF
+          printf 'DB_PASS=%s\n' "$(cat "$RUNNER_TEMP/opnmgr-db/password")" >> .env
+          chmod 600 .env
+          php scripts/generate_master_key.php
+          php scripts/sign_release.php --generate-key
+
+      - name: Load schema and migrate
+        run: |
+          # shellcheck disable=SC2016  # backticks are SQL identifiers, not command substitution
+          sed -e 's/`opnsense_fw`/`opnsense_fw_test`/g' database/schema.sql \
+            | mysql
+          php scripts/migrate.php
+
+      # The runner itself: broken collection fails, the clean-install suite gets its own database, cleanup runs
+      # when a suite fails or the runner is interrupted, child PHP processes are measured.
+      - name: Coverage runner suite
+        env:
+          OPNMGR_TEST_MYSQL: mysql
+        run: php tests/coverage_runner_test.php
+
+      # Exit 1: a suite failed. Exit 2: the collection is broken (pcov not loaded, no data, a suite or its PHP
+      # children left none, a destructive suite on the shared database). Exit 3: coverage below the minimum.
+      # Any of them fails the job.
+      - name: Run the suites under pcov
+        # 3.135.0: --min enforces the project minimum (exit 3 below it). Lower it only after a review recorded in
+        # docs/CODE_ASSURANCE.md, like any other baseline.
+        run: php scripts/ci/coverage.php run --out="$RUNNER_TEMP/coverage" --job=security-tests --summary="$GITHUB_STEP_SUMMARY" --gaps="$RUNNER_TEMP/coverage/coverage-gaps.md" --min=85
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: code-coverage
+          path: |
+            ${{ runner.temp }}/coverage/coverage.json
+            ${{ runner.temp }}/coverage/suites.json
+            ${{ runner.temp }}/coverage/coverage-gaps.md
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Remove database credentials
+        if: always()
+        run: scripts/ci/db_credentials.sh cleanup
+
+  dependency-review:
+    # 3.129.2: GitHub's dependency review on pull requests (the repository's dependency graph has been on since
+    # 2026-12-17). Fails when a pull request adds or changes a dependency with a known vulnerability of any severity,
+    # runtime or development. Licences are reviewed by scripts/ci/dependency_diff.php in the security-scanners job, so
+    # the action's own licence check and OpenSSF Scorecard lookups are off. It posts no comment (read-only token).
+    name: Dependency review (GitHub)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: low
+          fail-on-scopes: runtime, development, unknown
+          # One reviewed exception with an expiry (docs/CODE_ASSURANCE.md "Remaining exceptions", osv-scanner.toml,
+          # composer.json audit.ignore): robrichards/xmlseclibs 4.0.2 under onelogin/php-saml; unreachable because
+          # inc/sso_saml.php refuses any KeyInfo key material but the configured certificate before php-saml runs.
+          allow-ghsas: GHSA-c6f7-963g-57x7
+          license-check: false
+          show-openssf-scorecard: false
+          comment-summary-in-pr: never
+
+  upgrade-path:
+    name: Upgrade from the previous schema
+    runs-on: ubuntu-latest
+    env:
+      DB_NAME: opnsense_fw_test
+
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          # Bootstrap only: scripts/ci/db_credentials.sh replaces it with a random
+          # per-run password before any test runs (a service cannot read a step output).
+          MARIADB_ROOT_PASSWORD: ci-bootstrap
+          MARIADB_DATABASE: opnsense_fw_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+
+    # Every run step goes through scripts/ci/step_shell.sh (same bash flags as the default shell), which records
+    # each suite's result for the report at the end of the job.
+    defaults:
+      run:
+        shell: bash scripts/ci/step_shell.sh {0}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, sodium, openssl, xml, gd
+          coverage: none
+
+      # Credentials live in ~/.my.cnf (0600) and a private file, never in a
+      # command line, the log or an artifact. Removed by the last step.
+      - name: Database credentials (private, per run)
+        env:
+          CI_DB_BOOTSTRAP_PASSWORD: ci-bootstrap
+        run: scripts/ci/db_credentials.sh setup
+
+      - name: Load the schema as it was before this branch
+        run: |
+          git show origin/main:database/schema.sql > /tmp/old-schema.sql 2>/dev/null \
+            || git show HEAD~1:database/schema.sql > /tmp/old-schema.sql
+          # shellcheck disable=SC2016  # backticks are SQL identifiers, not command substitution
+          sed -e 's/`opnsense_fw`/`opnsense_fw_test`/g' /tmp/old-schema.sql \
+            | mysql
+
+      - name: Configure environment
+        run: |
+          cat > .env <<EOF
+          DB_HOST=127.0.0.1
+          DB_NAME=opnsense_fw_test
+          DB_USER=root
+          EOF
+          printf 'DB_PASS=%s\n' "$(cat "$RUNNER_TEMP/opnmgr-db/password")" >> .env
+          chmod 600 .env
+          php scripts/generate_master_key.php
+
+      - name: Migrate the old schema forward
+        run: php scripts/migrate.php
+
+      - name: Secret backfill is idempotent
+        run: |
+          php scripts/encrypt_secrets.php
+          php scripts/encrypt_secrets.php | grep -q '0 value(s) encrypted'
+
+      - name: Suites pass after upgrade
+        run: |
+          php tests/security_test.php
+          php tests/msp_test.php
+          php tests/health_drift_test.php
+          php tests/alerting_test.php
+          php tests/fleet_test.php
+          php tests/ai_redaction_test.php
+          php tests/reboot_state_test.php
+
+      - name: Test report
+        if: always()
+        env:
+          OPNMGR_REPORT_JOB: upgrade-path
+        run: php scripts/ci/test_report.php "$RUNNER_TEMP/junit-upgrade-path.xml"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: test-report-upgrade-path
+          path: ${{ runner.temp }}/junit-upgrade-path.xml
+          retention-days: 30
+
+      - name: Remove database credentials
+        if: always()
+        run: scripts/ci/db_credentials.sh cleanup
+
+  audit-report:
+    # 3.129.0 (docs/ENGINEERING_STANDARDS.md "Reporting"): one report for the whole run, written after every other job
+    # whatever their outcome. Each check is PASS, FAIL, NOT RUN, NOT APPLICABLE or UNAVAILABLE; a skipped or cancelled
+    # job is never reported as passed. The report decides nothing: the jobs themselves are the gate.
+    name: Audit report
+    if: always()
+    needs: [php-lint, dependencies, shellcheck, php-compat, code-assurance, security-scanners, security-tests, coverage, upgrade-path, dependency-review]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: ${{ runner.temp }}/artifacts
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          extensions: simplexml
+          coverage: none
+
+      - name: Write the report
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          printf '%s' "$NEEDS" > "$RUNNER_TEMP/needs.json"
+          php scripts/ci/audit_report.php --needs="$RUNNER_TEMP/needs.json" --artifacts="$RUNNER_TEMP/artifacts" \
+            --json="$RUNNER_TEMP/audit-report.json" --summary="$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: audit-report
+          path: ${{ runner.temp }}/audit-report.json
+          retention-days: 90

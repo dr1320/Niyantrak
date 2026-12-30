@@ -1,0 +1,37 @@
+# PHPStan (3.94.0; level 3 since 3.126.1). Level 3 on first-party code: undefined variables, functions, classes, methods, wrong argument
+# counts, unknown methods or invalid operations on the declared types, and array shapes and return types that disagree
+# with the code. The baseline (phpstan-baseline.neon) is
+# empty: every finding was fixed in the code, so any new one fails CI. Raise the level as the next one's findings are
+# paid down. See docs/CODE_ASSURANCE.md.
+includes:
+    - phpstan-baseline.neon
+parameters:
+    level: 3
+    phpVersion:
+        min: 80100
+        max: 80500
+    paths:
+        - .
+    excludePaths:
+        analyseAndScan:
+            - backups/*
+            - vendor/*
+            - node_modules/*
+            - .archive/*
+            - downloads/*
+            - lib/agit8or-connect/tests/*
+            # Runs on the firewall, inside OPNsense (Phalcon MVC) or pfSense, whose framework classes and include
+            # files are not available here. Checked by php -l and their own suites instead.
+            - plugin/*
+            - agent/pfsense/*
+    bootstrapFiles:
+        - scripts/ci/phpstan_bootstrap.php
+    scanDirectories:
+        - vendor
+    # The pfSense agent's status reader (1.0.5) is self-contained; scanned (not analysed) so the suite that runs it
+    # (tests/pfsense_status_page_test.php) resolves its functions.
+    scanFiles:
+        - agent/pfsense/opnmgr_status.php
+    reportUnmatchedIgnoredErrors: true
+    treatPhpDocTypesAsCertain: false
+    tmpDir: .phpstan-cache
