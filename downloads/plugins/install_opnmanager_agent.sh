@@ -16,7 +16,7 @@ fi
 
 if [ -z "$OPNMGR_BASE_URL" ]; then
     echo "ERROR: OPNMGR_BASE_URL is not set."
-    echo "Install with the command shown in OPNManager under Settings, which sets it,"
+    echo "Install with the command shown in Niyantrak under Settings, which sets it,"
     echo "or run: env OPNMGR_BASE_URL=https://your-manager.example sh install_opnmanager_agent.sh"
     exit 1
 fi
@@ -37,7 +37,7 @@ ROOT="${OPNMGR_ROOT:-}"
 INSTALL_DIR="${ROOT}/usr/local"
 
 echo "=========================================="
-echo "OPNManager Agent Plugin Installer v${PLUGIN_VERSION}"
+echo "Niyantrak Agent Plugin Installer v${PLUGIN_VERSION}"
 echo "=========================================="
 echo ""
 
@@ -90,14 +90,14 @@ if [ -n "$OPNMGR_AGENT_SHA256" ]; then
         echo "ERROR: The downloaded package does not match the checksum the manager verified."
         echo "       expected $OPNMGR_AGENT_SHA256"
         echo "       got      $ACTUAL_SHA256"
-        echo "       Nothing was installed. Re-copy the command from OPNManager; if it"
+        echo "       Nothing was installed. Re-copy the command from Niyantrak; if it"
         echo "       repeats, something between this firewall and the manager altered it."
         exit 1
     fi
     echo "Package checksum verified: $ACTUAL_SHA256"
 else
     echo "WARNING: no OPNMGR_AGENT_SHA256 supplied; the package is not checksum-verified."
-    echo "         Copy the install command from OPNManager (3.81.0+), which includes it."
+    echo "         Copy the install command from Niyantrak (3.81.0+), which includes it."
 fi
 
 echo "Extracting plugin..."

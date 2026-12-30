@@ -3,7 +3,7 @@
 Status and verification: [ROADMAP.md](../ROADMAP.md#cat-ai) (items `ai.scan` and `ai.scheduled`).
 
 ### Overview
-Successfully implemented comprehensive AI-powered log analysis feature for OPNManager, extending the existing AI configuration scanning to include firewall log examination and threat detection.
+Successfully implemented comprehensive AI-powered log analysis feature for Niyantrak, extending the existing AI configuration scanning to include firewall log examination and threat detection.
 
 ## What Was Built
 

@@ -208,7 +208,7 @@ if (!function_exists('vpn_ovpn_server')) {
         }
         $v = $val['values'];
         try {
-            $ca = vpn_ovpn_new_ca('OPNManager VPN CA ' . $fw['hostname']);
+            $ca = vpn_ovpn_new_ca('Niyantrak VPN CA ' . $fw['hostname']);
             $srvCert = vpn_ovpn_issue($ca['cert'], $ca['key'], 'opnmgr-ovpn-' . (int)$fw['id'], 'server', VPN_OVPN_SERVER_DAYS);
         } catch (Throwable $e) {
             error_log('vpn_ovpn_create_server: ' . $e->getMessage());

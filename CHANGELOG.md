@@ -6,6 +6,14 @@ All notable changes to Niyantrak (formerly OPNManager) are documented here.
 
 ---
 
+## Version 3.150.1
+**Released**: December 30, 2026 | **Agent**: v1.9.9 | **pfSense agent**: v1.0.8
+
+### Changed
+- Completed the Niyantrak rebrand across remaining scripts, installer/CLI output, email alerts, VPN/security/Connect copy, `FEATURES.md`, `docs/*.md`, `docs/walkthrough.vtt`, and `docs/roadmap.json` (`dr1320/Niyantrak`), while keeping compatibility identifiers intact.
+
+---
+
 ## Version 3.150.0
 **Released**: December 30, 2026 | **Agent**: v1.9.9 | **pfSense agent**: v1.0.8
 

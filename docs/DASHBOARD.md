@@ -27,13 +27,13 @@ you hide the Needs attention widget.
 
 ## Widgets
 
-**Needs attention** lists open incidents and the conditions OPNManager measures directly: offline, stale and
+**Needs attention** lists open incidents and the conditions Niyantrak measures directly: offline, stale and
 never-seen firewalls, gateways down, monitored VPN tunnels down, failed backups, unacknowledged drift, certificates
 in use that are expired or expiring, firmware updates and reboots, failed or rolled-back deployments, firewalls at
 high or critical exposure risk, threat feeds that are failing, and failed integration deliveries. Rows are sorted
 critical, high, warning, info, then by how many firewalls are affected and age. Three or more incidents of one kind
 become one row that expands to list them. *Acknowledge* is offered for open incidents to users who may acknowledge;
-assigning, resolving and snoozing are not offered because OPNManager does not have them (incidents resolve themselves
+assigning, resolving and snoozing are not offered because Niyantrak does not have them (incidents resolve themselves
 when the condition clears). Nothing is acknowledged or resolved automatically. With few rows the widget shrinks and
 gives the space to the widget below it, unless you sized it yourself.
 
@@ -69,7 +69,7 @@ services, certificate expiry, update compliance), maintenance (updates, reboots,
 drift, maintenance windows, deployments, failed tasks), system (management server, agent versions and connectivity,
 command queue, storage, scheduled jobs, integrations) and customers (customer health, customers needing attention,
 lowest health, incidents per customer, site availability, favourites, one customer's overview). A widget whose
-data OPNManager does not collect is listed as unavailable with the reason instead of drawing zeros. Top blocked
+data Niyantrak does not collect is listed as unavailable with the reason instead of drawing zeros. Top blocked
 countries and top blocked services use agent 1.9.0 telemetry (3.107.0) and say *not measured* until a firewall in view
 reports. Agent 1.9.3 (3.111.0) adds:
 
@@ -199,10 +199,10 @@ refusal are recognised too. The widget then stops requesting tiles and shows *Ma
 by itself. Firewall states stay available in the list.
 
 Troubleshooting *access blocked*: something between the browser and OpenStreetMap is removing the Referer (a proxy,
-a privacy extension, or a `Referrer-Policy: no-referrer` added by a reverse proxy in front of OPNManager). Remove it,
+a privacy extension, or a `Referrer-Policy: no-referrer` added by a reverse proxy in front of Niyantrak). Remove it,
 or choose another provider.
 
-**Privacy.** Each viewer's browser loads tiles directly; OPNManager never requests or proxies tiles itself. The
+**Privacy.** Each viewer's browser loads tiles directly; Niyantrak never requests or proxies tiles itself. The
 provider sees the viewer's IP address and the map area being viewed; OpenStreetMap also sees this installation's
 origin, which its policy requires. Other providers receive no Referer. Firewall names, addresses, customers and
 identifiers are never sent. The configured provider's host (exactly that host) is added to the

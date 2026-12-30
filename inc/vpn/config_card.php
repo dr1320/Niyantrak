@@ -25,7 +25,7 @@ if (!function_exists('vpn_wg_config_card')) {
             . '<div class="card-header"><h2 class="section-title mb-0">Configuration for ' . $h($clientName) . '</h2></div>'
             . '<div class="card-body">'
             . '<div class="alert alert-warning" role="alert"><strong>Save it now.</strong> This configuration contains the client\'s private key. '
-            . 'OPNManager does not keep it and cannot show it again; ' . $h($lostHint) . '.</div>'
+            . 'Niyantrak does not keep it and cannot show it again; ' . $h($lostHint) . '.</div>'
             . '<div class="row g-3 align-items-start"><div class="col-md-auto">' . $qr
             . '<div class="small text-muted mt-1">Scan with the WireGuard app (phones).</div></div>'
             . '<div class="col"><label class="form-label" for="ra-config">Configuration file</label>'

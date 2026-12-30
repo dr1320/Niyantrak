@@ -1,4 +1,4 @@
-# Upgrading OPNManager
+# Upgrading Niyantrak
 
 ## General procedure
 
@@ -52,7 +52,7 @@ administrator turns it on under **Settings > Change approval**; add a second adm
 
 No migration. The dashboard map switches to `https://tile.openstreetmap.org` and sends the page's origin as Referer, as
 OpenStreetMap requires; a saved `{s}.tile.openstreetmap.org` URL is used as the canonical one. If you put a reverse
-proxy in front of OPNManager that sets `Referrer-Policy: no-referrer`, remove that header or choose another tile
+proxy in front of Niyantrak that sets `Referrer-Policy: no-referrer`, remove that header or choose another tile
 provider under **Settings > Dashboard map tiles**. Exposure scores of firewalls that publish Proxmox or Webmin drop at
 the next assessment (every six hours, or *Assess now*).
 
@@ -104,7 +104,7 @@ visudo -c
 
 **Scheduled jobs.** `deploy/opnmanager.cron` schedules every job, including the new
 `cron/fleet_update_dispatch.php` that moves update campaigns along without the page
-open. Install it *instead of* any crontab you already keep for OPNManager, or each job
+open. Install it *instead of* any crontab you already keep for Niyantrak, or each job
 runs twice:
 
 ```bash
@@ -126,7 +126,7 @@ If you keep your own crontab, add at least
 - Drift is re-evaluated whenever a backup arrives, so `config.drift` incidents can open
   without anyone visiting the drift page.
 - Pushover sends only once you enter a recipient key on **Alerts**.
-- OPNManager self-restore replaces the database only; `.env` and `keys/` are restored
+- Niyantrak self-restore replaces the database only; `.env` and `keys/` are restored
   by hand with the steps the page prints.
 
 ---
@@ -172,7 +172,7 @@ To use customer checks, see [tools/opnmgr-probe/README.md](../tools/opnmgr-probe
 Security hardening. No new migrations. What can change on an existing install:
 
 - **Secrets need a usable master key.** If `OPNMGR_MASTER_KEY` is unset or malformed, or
-  the PHP sodium extension is missing, OPNManager now refuses to store new secrets: new
+  the PHP sodium extension is missing, Niyantrak now refuses to store new secrets: new
   agents are not issued credentials, and two-factor enrolment and saving SMTP, AI or
   integration credentials fail with the reason. The red banner on administrator pages
   names the cause. Fix it, back up `.env`, then run `php scripts/encrypt_secrets.php`,
@@ -442,7 +442,7 @@ a `git pull` will not remove them from a deployed installation.
 sudo cp deploy/nginx-opnmgr-hardening.conf /etc/nginx/snippets/opnmgr-hardening.conf
 ```
 
-Add this inside each OPNManager `server {}` block, after the `root` directive:
+Add this inside each Niyantrak `server {}` block, after the `root` directive:
 
 ```nginx
 include /etc/nginx/snippets/opnmgr-hardening.conf;

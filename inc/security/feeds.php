@@ -1371,7 +1371,7 @@ if (!function_exists('security_feed_builtin_catalog')) {
             'firehol-level1' => [
                 'name' => 'FireHOL level 1', 'category' => 'reputation', 'risk' => 'medium', 'data_types' => 'ipv4', 'format' => 'plain',
                 'source_url' => 'https://iplists.firehol.org/files/firehol_level1.netset', 'refresh_minutes' => 1440, 'min_refresh_minutes' => 60,
-                'description' => 'An aggregate of DShield, Feodo, Spamhaus DROP and bogons. Bogon and private ranges in it are refused by OPNManager\'s screening. Inherits the terms of its sources.',
+                'description' => 'An aggregate of DShield, Feodo, Spamhaus DROP and bogons. Bogon and private ranges in it are refused by Niyantrak\'s screening. Inherits the terms of its sources.',
                 'license_name' => 'Lists are the property of their maintainers', 'license_url' => 'https://iplists.firehol.org/',
                 'commercial_use' => 'unclear', 'redistribution' => 'unclear', 'attribution' => 'Inherits DShield (non-commercial, ShareAlike) and Spamhaus terms.',
             ],
@@ -1395,7 +1395,7 @@ if (!function_exists('security_feed_builtin_catalog')) {
                 'description' => 'IPv4 addresses that attacked the honeypot sensors of NetAPI (CodeRockers LTD, Cyprus) in the last 48 hours: password guessing, exploits, malware downloads. About 36,000 single addresses; regenerated hourly. Single observations are included (about 40% were seen by one sensor only), and many entries are cloud or residential addresses that change hands, so the data stops being used when it is more than 24 hours old. Removal requests: https://netapi.com/compromised-ips/removal/',
                 'license_name' => 'Creative Commons Attribution 4.0 (CC BY 4.0), NetAPI', 'license_url' => 'https://netapi.com/compromised-ips/',
                 'commercial_use' => 'allowed', 'redistribution' => 'allowed',
-                'attribution' => 'Attribution required: credit NetAPI with an active link to https://netapi.com/compromised-ips/ wherever the data is shown or shared (OPNManager credits it in docs/SECURITY_CENTER.md and links it from this feed). No warranty of accuracy.',
+                'attribution' => 'Attribution required: credit NetAPI with an active link to https://netapi.com/compromised-ips/ wherever the data is shown or shared (Niyantrak credits it in docs/SECURITY_CENTER.md and links it from this feed). No warranty of accuracy.',
             ],
             'abuseipdb-blacklist' => [
                 'name' => 'AbuseIPDB blacklist', 'category' => 'abuse', 'risk' => 'medium', 'data_types' => 'ipv4,ipv6', 'format' => 'abuseipdb_json',

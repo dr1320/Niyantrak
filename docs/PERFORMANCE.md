@@ -1,6 +1,6 @@
 # Performance and efficiency at fleet scale
 
-Review of 2026-12-15: what OPNManager costs as the fleet grows, measured on a seeded fleet of 1,000 firewalls before
+Review of 2026-12-15: what Niyantrak costs as the fleet grows, measured on a seeded fleet of 1,000 firewalls before
 and after the changes it led to. The earlier work (3.94.0: dashboard paging, firewall list, map lookups) is in
 [CODE_ASSURANCE.md](CODE_ASSURANCE.md#performance). Roadmap items: `testing.performance`, `vpn.topology_scale`,
 `agent.checkin_efficiency`.

@@ -1,6 +1,6 @@
 # Accessibility
 
-How OPNManager is checked for accessibility, what the checks found, and what is still open (roadmap item
+How Niyantrak is checked for accessibility, what the checks found, and what is still open (roadmap item
 `ui.accessibility`).
 
 **No screen reader was used.** The review below is automated (axe-core in a real browser) plus a structured reading of

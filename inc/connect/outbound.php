@@ -102,7 +102,7 @@ if (!function_exists('connect_send_event')) {
             $now = time();
             return ['alert.raised', ['schema' => 'opnmgr.alert/1', 'incident_id' => 'inc-0', 'revision' => max(1, $revision), 'status' => 'open',
                 'reopened' => false, 'category' => 'agent', 'type' => 'integration_test', 'severity' => 'info',
-                'summary' => 'Test alert from OPNManager (no action needed)', 'details' => ['test' => true],
+                'summary' => 'Test alert from Niyantrak (no action needed)', 'details' => ['test' => true],
                 'first_observed_at' => $now, 'last_observed_at' => $now, 'occurrence_count' => 1, 'acknowledged' => null, 'resolved_at' => null,
                 'source' => ['application' => 'opnmgr', 'object_type' => 'incident', 'object_id' => '0']]];
         }

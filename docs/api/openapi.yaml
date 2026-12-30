@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
-  title: OPNManager public API
+  title: Niyantrak public API
   version: 1.1.0
-  summary: REST API for an OPNManager installation.
+  summary: REST API for an Niyantrak installation.
   description: |
     Read access to firewalls, their health and vulnerable packages, alert incidents, customers, sites,
     backups (metadata, and the file itself for roles that may download backups) and command history;

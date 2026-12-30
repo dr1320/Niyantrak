@@ -1,6 +1,6 @@
 # Screenshots
 
-Every image below is the real OPNManager interface. The data in it is not real: it
+Every image below is the real Niyantrak interface. The data in it is not real: it
 comes from [`scripts/demo_fixture.php`](../scripts/demo_fixture.php), which populates
 a throwaway database with fictitious customers, sites and simulated telemetry and
 refuses to run against anything else. Addresses are reserved documentation ranges
@@ -34,10 +34,10 @@ connectivity problem, reviewing what changed against an approved baseline, plann
 a ringed update, and the customer and site model — with a theme switch part way
 through.
 
-[![Play the OPNManager walkthrough: fleet dashboard, incident triage, configuration diff, update rollout and customer grouping](images/github/walkthrough-poster.png)](https://github.com/agit8or1/OPNMGR/releases/download/v3.25.0/opnmanager-walkthrough-1080p.mp4)
+[![Play the Niyantrak walkthrough: fleet dashboard, incident triage, configuration diff, update rollout and customer grouping](images/github/walkthrough-poster.png)](https://github.com/dr1320/Niyantrak/releases/download/v3.25.0/opnmanager-walkthrough-1080p.mp4)
 
-**[▶ Watch the walkthrough](https://github.com/agit8or1/OPNMGR/releases/download/v3.25.0/opnmanager-walkthrough-1080p.mp4)** — 3m42s, 1080p MP4 (11 MB).
-A **[40-second highlight](https://github.com/agit8or1/OPNMGR/releases/download/v3.25.0/opnmanager-highlight-1080p.mp4)** is alongside it. The captions are also in
+**[▶ Watch the walkthrough](https://github.com/dr1320/Niyantrak/releases/download/v3.25.0/opnmanager-walkthrough-1080p.mp4)** — 3m42s, 1080p MP4 (11 MB).
+A **[40-second highlight](https://github.com/dr1320/Niyantrak/releases/download/v3.25.0/opnmanager-highlight-1080p.mp4)** is alongside it. The captions are also in
 [`docs/walkthrough.vtt`](walkthrough.vtt) and the script in
 [`docs/walkthrough-script.md`](walkthrough-script.md).
 
@@ -235,7 +235,7 @@ security scans and IP lookup, with threat-feed health and what is not measured y
 
 ### Exposure and risk, one firewall
 
-What a firewall exposes to the internet and which protections are missing, from its configuration and OPNManager's
+What a firewall exposes to the internet and which protections are missing, from its configuration and Niyantrak's
 records, without scanning. Every point of the score has its evidence, the fix and the estimated improvement.
 
 [![Exposure page in light theme for a demo firewall scored 63, band High, with coverage 100%, high confidence and an estimated score of 0 if all fixed, above a table of findings such as no IP reputation blocking, plain-HTTP web GUI and root SSH with a password, each with evidence, points and how to fix it](images/github/exposure-risk-light.png)](images/github/exposure-risk-light.png)
@@ -333,7 +333,7 @@ Certificates, a server and client profiles created for you, with optional expiry
 ### IPsec site to site
 
 IKEv2 links to another managed firewall (both sides deployed together, rolled back together) or to a device outside
-OPNManager, with the key and that device's settings shown once.
+Niyantrak, with the key and that device's settings shown once.
 
 [![Site-to-site links (IPsec) section in dark theme listing a link named Azure-Hub to an Azure VPN gateway at 203.0.113.40 with IKEv2 modern encryption, networks 10.0.0.0/24 here and 10.40.0.0/16 there and a planned change, above the form for a new link to an outside device with name, encryption set, this firewall's public address, networks here, the other device's name, address and networks](images/github/vpn-ipsec-dark.png)](images/github/vpn-ipsec-dark.png)
 

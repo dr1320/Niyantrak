@@ -18,7 +18,7 @@ contacted at any point.
 
 ## 0:00 — Title
 
-> OPNManager. Self-hosted OPNsense fleet management for MSPs and IT teams.
+> Niyantrak. Self-hosted OPNsense fleet management for MSPs and IT teams.
 > Every firewall you look after, grouped by customer and site.
 > Everything shown here is simulated demo data.
 
@@ -90,7 +90,7 @@ contacted at any point.
 
 ## 3:15 — Where to get it
 
-> OPNManager is free and self-hosted. The code, the install guide and the full
+> Niyantrak is free and self-hosted. The code, the install guide and the full
 > screenshot gallery are on GitHub at github dot com slash agit8or1 slash OPNMGR.
 >
 > It is one of several free tools for MSPs at mspreboot dot com.

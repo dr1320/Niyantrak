@@ -22,7 +22,7 @@ if (!function_exists('security_protection_catalog')) {
             'reputation' => [
                 'label' => 'IP reputation blocking', 'category' => 'Threat intelligence', 'risk' => 'high', 'modes' => ['off', 'monitor', 'enforce'],
                 'options' => ['direction' => ['inbound', 'both']],
-                'explanation' => 'Blocks traffic from (and, with both directions, to) addresses on the enabled threat-intelligence feeds, through one list the firewall refreshes from OPNManager.',
+                'explanation' => 'Blocks traffic from (and, with both directions, to) addresses on the enabled threat-intelligence feeds, through one list the firewall refreshes from Niyantrak.',
                 'impact' => 'Very low for inbound blocking. Outbound blocking can stop a legitimate site that shares an address with a listed one; the list is explained per address in IP lookup.',
                 'depends' => 'At least one enabled threat-intelligence feed (reputation, C2, abuse or malware; not Tor or geolocation) whose terms allow delivery to firewalls.',
                 'compat' => 'OPNsense and pfSense',

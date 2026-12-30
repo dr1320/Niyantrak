@@ -1,6 +1,6 @@
 # Testing
 
-How OPNManager is tested, how to run the tests locally, and what CI runs. The standard every change follows is
+How Niyantrak is tested, how to run the tests locally, and what CI runs. The standard every change follows is
 [ENGINEERING_STANDARDS.md](ENGINEERING_STANDARDS.md); this page is the practical guide.
 
 ## Running the suites locally

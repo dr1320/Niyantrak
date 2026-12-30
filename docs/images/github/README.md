@@ -3,7 +3,7 @@
 The images here are the ones embedded in [the README](../../../README.md) and
 [docs/SCREENSHOTS.md](../../SCREENSHOTS.md).
 
-They show the real OPNManager interface. The data in them is not real: it comes
+They show the real Niyantrak interface. The data in them is not real: it comes
 from [`scripts/demo_fixture.php`](../../../scripts/demo_fixture.php), which
 populates a throwaway `*_demo` database with fictitious customers, sites and
 simulated telemetry and refuses to run against anything else. No live firewall is

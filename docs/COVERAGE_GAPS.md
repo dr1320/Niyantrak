@@ -381,7 +381,7 @@ These suites found five defects, each fixed with a regression test:
 - `api/updates/download.php` built its SQL from an unquoted description.
 
 The six `lib/agit8or-connect` files still listed under public API (Audit, Extensions, NonceIssuer, Rotation,
-Destinations, DpopNonceRequired) are not called by OPNManager. They can only be loaded by tests of the library
+Destinations, DpopNonceRequired) are not called by Niyantrak. They can only be loaded by tests of the library
 itself.
 
 The file lists below are from the earlier measurement.

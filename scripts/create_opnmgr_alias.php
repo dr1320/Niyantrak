@@ -7,7 +7,7 @@ opnmgr_block_direct_web_access(__FILE__);
  * Create OPNmgr Alias on Firewall
  * 
  * This script creates a firewall alias named "OPNmgr" containing the
- * OPNManager server's IP address for easier reference in firewall rules.
+ * Niyantrak server's IP address for easier reference in firewall rules.
  * 
  * Usage: php create_opnmgr_alias.php <firewall_id>
  */
@@ -22,14 +22,14 @@ if ($argc < 2) {
 
 $firewall_id = (int)$argv[1];
 
-// Get OPNManager server IP
+// Get Niyantrak server IP
 $opnmgr_ip = trim(shell_exec('curl -s ifconfig.me'));
 if (empty($opnmgr_ip) || !filter_var($opnmgr_ip, FILTER_VALIDATE_IP)) {
-    fwrite(STDERR, "Error: Could not determine OPNManager server IP address\n");
+    fwrite(STDERR, "Error: Could not determine Niyantrak server IP address\n");
     exit(1);
 }
 
-echo "OPNManager server IP: {$opnmgr_ip}\n";
+echo "Niyantrak server IP: {$opnmgr_ip}\n";
 
 // Get firewall details
 $stmt = db()->prepare("SELECT hostname, wan_ip, api_key, api_secret FROM firewalls WHERE id = ?");
@@ -52,7 +52,7 @@ $alias_data = [
         'enabled' => '1',
         'name' => 'OPNmgr',
         'type' => 'host',
-        'description' => 'OPNManager Server - Auto-created for easier rule management',
+        'description' => 'Niyantrak Server - Auto-created for easier rule management',
         'content' => $opnmgr_ip,
         'proto' => '',
         'updatefreq' => ''

@@ -25,7 +25,7 @@ the same routing, outbox, retries and suppression as the connectors below.
 **m0nitor** (destination type `m0nitor`) works the other way round: findings from a self-hosted
 [m0nitor](https://github.com/agit8or1/m0nitor) arrive through its HMAC-signed webhook at
 `api/m0nitor_inbound.php` and become `m0nitor.finding` incidents on the linked firewall, and the firewall page links to
-that firewall in m0nitor. m0nitor accepts nothing from OPNManager (no inventory API), so nothing is sent to it; *Send
+that firewall in m0nitor. m0nitor accepts nothing from Niyantrak (no inventory API), so nothing is sent to it; *Send
 test* only checks its `/netmon/healthz`. See [M0NITOR.md](M0NITOR.md).
 
 There are **no native connectors** for Zammad, GLPI, HaloPSA, ConnectWise or
@@ -77,10 +77,10 @@ are not part of the envelope. The manager link requires login.
 
 ```
 Content-Type: application/json
-X-OPNManager-Event, X-OPNManager-Event-Id, X-OPNManager-Delivery-Id
-X-OPNManager-Idempotency-Key  (also sent as Idempotency-Key)
-X-OPNManager-Timestamp: <unix seconds>
-X-OPNManager-Signature: v1=<hex HMAC-SHA256(secret, timestamp + "." + raw body)>
+X-Niyantrak-Event, X-Niyantrak-Event-Id, X-Niyantrak-Delivery-Id
+X-Niyantrak-Idempotency-Key  (also sent as Idempotency-Key)
+X-Niyantrak-Timestamp: <unix seconds>
+X-Niyantrak-Signature: v1=<hex HMAC-SHA256(secret, timestamp + "." + raw body)>
 ```
 
 Receivers should verify over the raw body, reject timestamps outside their
@@ -152,9 +152,9 @@ verification) are retried as plainly safe.
 ## Inbound sync
 
 `POST /api/integration_inbound.php?destination=<id>`, JSON body, headers
-`X-OPNManager-Timestamp`, `X-OPNManager-Signature` (`v1=` HMAC-SHA256 of
+`X-Niyantrak-Timestamp`, `X-Niyantrak-Signature` (`v1=` HMAC-SHA256 of
 `timestamp.body` with the destination's **inbound secret**), and a unique
-`X-OPNManager-Nonce` (or `event_id` in the body). Checked in order: destination
+`X-Niyantrak-Nonce` (or `event_id` in the body). Checked in order: destination
 exists, enabled and has an inbound secret; signature; timestamp within 300 s
 (`integrations_inbound_window_seconds`); nonce unused (stored hashed, kept 2
 days). All failures return the same 401 and are logged. Body limit 64 KiB.

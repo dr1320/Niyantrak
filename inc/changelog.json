@@ -1,5 +1,14 @@
 [
     {
+        "version": "3.150.1",
+        "date": "2026-12-30",
+        "type": "patch",
+        "title": "Complete Niyantrak rebrand across scripts, alerts, and docs",
+        "changes": [
+            "CHANGED: Updated remaining GitHub repository links (dr1320/Niyantrak), installer and CLI messages, email/VPN/feed/Agit8or Connect strings, user documentation, and roadmap/feature docs to Niyantrak."
+        ]
+    },
+    {
         "version": "3.150.0",
         "date": "2026-12-30",
         "type": "minor",

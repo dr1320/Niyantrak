@@ -1,6 +1,6 @@
-# OPNManager features
+# Niyantrak features
 
-What each part of OPNManager does and where to find it. This page describes features; it does not grade
+What each part of Niyantrak does and where to find it. This page describes features; it does not grade
 them. **How finished and how verified each one is lives in [ROADMAP.md](ROADMAP.md)**, generated from
 [docs/roadmap.json](docs/roadmap.json), and the release history is in [CHANGELOG.md](CHANGELOG.md).
 
@@ -46,7 +46,7 @@ they are not tenant logins.
   run with `--apply`).
 - Restore of a stored backup to a firewall (backs up first, validates, rolls back on failure). Never
   automatic.
-- Backup of OPNManager itself (`system_backup.php`).
+- Backup of Niyantrak itself (`system_backup.php`).
 
 ## Configuration drift detection
 

@@ -16,7 +16,7 @@ opnmgr_block_direct_web_access(__FILE__);
 
 require_once __DIR__ . '/../inc/bootstrap_agent.php';
 
-echo "🔄 OPNManager Documentation Auto-Updater\n";
+echo "🔄 Niyantrak Documentation Auto-Updater\n";
 echo "==========================================\n\n";
 
 // Fetch all features from database
@@ -179,8 +179,8 @@ function generateFeatureMatrix($features) {
 
 function generateChangelog() {
     
-    $output = "# OPNManager Changelog\n\n";
-    $output .= "All notable changes to OPNManager are documented here.\n\n";
+    $output = "# Niyantrak Changelog\n\n";
+    $output .= "All notable changes to Niyantrak are documented here.\n\n";
     $output .= "**Last Updated**: " . date('F j, Y g:i A') . "\n\n";
     $output .= "---\n\n";
     

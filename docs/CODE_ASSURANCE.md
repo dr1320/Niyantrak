@@ -1,6 +1,6 @@
 # Code assurance
 
-How OPNManager's CI checks code quality, dependencies and secrets, what the baselines hold, and the exceptions that
+How Niyantrak's CI checks code quality, dependencies and secrets, what the baselines hold, and the exceptions that
 remain. Introduced in 3.94.0 (the 2026-12-12 maintenance release); keep it current when a check or baseline changes.
 
 ## What CI runs
@@ -142,7 +142,7 @@ cooldown (security updates are not delayed), and every one runs the whole pipeli
   files, all matching the upstream tarball at commit `88c874e` on 2026-12-15). `tests/code_assurance_test.php` fails
   when a vendored front-end file changes or is not listed, and when `lib/agit8or-connect` holds a file PIN.json does not
   pin; `tests/agit8or_connect_test.php` checks the PIN.json hashes.
-- **Licences (reviewed 2026-12-15; OPNManager is MIT).** Shipped: `erusev/parsedown` MIT, `bacon/bacon-qr-code` and
+- **Licences (reviewed 2026-12-15; Niyantrak is MIT).** Shipped: `erusev/parsedown` MIT, `bacon/bacon-qr-code` and
   `dasprid/enum` BSD-2-Clause, agit8or-connect MIT, Bootstrap, Chart.js, Gridstack and Leaflet.markercluster MIT,
   Leaflet BSD-2-Clause, Inter OFL-1.1, Font Awesome Free MIT (code) + OFL-1.1 (fonts) + CC BY 4.0 (icons; the credit
   is kept in the vendored CSS and `LICENSE.txt`). All are compatible with MIT distribution as long as their licence
@@ -271,7 +271,7 @@ error output out of the SQL file.
 | `io_uring_queue_init() failed with EPERM ... falling back to libaio` | GitHub's hosted runners set `kernel.io_uring_disabled`; containers cannot use io_uring. | None. MariaDB falls back to libaio, the supported path. Changing it would need privileges the job should not have. |
 | `You need to use --log-bin to make --expire-logs-days ... work` | The `mariadb:10.11` image's packaged `50-server.cnf` sets `expire_logs_days = 10` with binary logging off. | None. A service container cannot be given server arguments, and the setting is harmless. The same line is in the manager host's own `/etc/mysql/mariadb.conf.d/50-server.cnf`, which this release does not change. |
 
-Neither comes from OPNManager's configuration.
+Neither comes from Niyantrak's configuration.
 
 ## Secret scanning
 
@@ -382,7 +382,7 @@ on 3.1.1 (`composer.lock`).
   Scope: `robrichards/xmlseclibs` 4.0.2, required by `onelogin/php-saml` 4.6.0 for SAML sign-in
   (`security.sso_saml_ldap`). The advisory: an oversized `RSAKeyValue` in a signature's `KeyInfo` costs unbounded CPU
   (unauthenticated). The fix, 5.0.3, needs PHP 8.3 and is outside php-saml 4.x's `^4.0` requirement, while
-  OPNManager supports PHP 8.1 (Ubuntu 22.04). Compensating controls: `sso_saml_keyinfo_error()` (inc/sso_saml.php)
+  Niyantrak supports PHP 8.1 (Ubuntu 22.04). Compensating controls: `sso_saml_keyinfo_error()` (inc/sso_saml.php)
   refuses every response whose `KeyInfo` holds anything but `KeyName` and `X509Data` with a configured certificate,
   before php-saml or xmlseclibs parse it, so no key from a message is ever parsed (`tests/sso_saml_test.php`: a 1 Mbit
   `RSAKeyValue` is refused); responses are capped at 256 KiB; SAML is off by default; the only other xmlseclibs paths

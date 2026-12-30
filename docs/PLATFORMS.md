@@ -1,9 +1,9 @@
 # Mixed fleets: OPNsense, pfSense CE, pfSense Plus
 
-Since 3.79.0 OPNManager manages OPNsense and pfSense (Community Edition and
+Since 3.79.0 Niyantrak manages OPNsense and pfSense (Community Edition and
 Plus) side by side. This page is the reference for what that means in
 practice: how a platform is identified, what each platform can and cannot do
-from OPNManager, and how much of it has been exercised on real hardware.
+from Niyantrak, and how much of it has been exercised on real hardware.
 
 > **Validation status (2026-11-06).** OPNsense support is exercised daily on
 > two production OPNsense 26.7 firewalls. **No pfSense device — CE or Plus —
@@ -42,7 +42,7 @@ supported capabilities shown as **stale** and write operations refused.
 | supported | implemented, and validated (OPNsense baseline or a recorded lab validation for that platform/edition/version prefix) | allowed |
 | untested | implemented, never exercised on a live device of that platform/version | **only on designated lab firewalls** |
 | unavailable | implemented, but a dependency/probe is missing on this device | refused |
-| unsupported | the platform cannot, or OPNManager does not implement it | refused |
+| unsupported | the platform cannot, or Niyantrak does not implement it | refused |
 | stale | would be supported, but verification is too old | refused |
 
 Pages: **Compatibility** (fleet + implementation matrix) and each firewall's
@@ -252,7 +252,7 @@ Investigated 2026-11-06 against Netgate's documentation:
   licensed separately, with managed devices reached over a Nexus zero-trust
   VPN. The REST API is described by an OpenAPI schema (github.com/Netgate/pfsense-api)
   but its authentication flow is not publicly documented, and it is not
-  available on CE. With no Plus device or Nexus licence available, OPNManager
+  available on CE. With no Plus device or Nexus licence available, Niyantrak
   **does not use Nexus**; the pfSense agent only reports whether a Nexus
   package is installed (`netgate_nexus_pkg` probe).
 - **pfSense-pkg-RESTAPI** (pfrest / jaredhendrickson13) is a **third-party**

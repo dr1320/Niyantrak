@@ -567,7 +567,7 @@ if (!function_exists('security_profile_push_firewall')) {
             return '';
         }
         $why = $pushState && $pushState['state'] === 'not_pushed' ? ' title="Last attempt: ' . $h($pushState['result']) . '"' : '';
-        return '<form method="post" action="/security_profiles.php" class="d-inline" data-confirm="Push the security profile to this firewall? OPNManager gets a fresh backup, builds the plan and pushes it if it has no blocker. The firewall takes a backup first and rolls back on its own if it stops checking in." data-confirm-label="Push">'
+        return '<form method="post" action="/security_profiles.php" class="d-inline" data-confirm="Push the security profile to this firewall? Niyantrak gets a fresh backup, builds the plan and pushes it if it has no blocker. The firewall takes a backup first and rolls back on its own if it stops checking in." data-confirm-label="Push">'
             . '<input type="hidden" name="csrf" value="' . $h(function_exists('csrf_token') ? csrf_token() : '') . '">'
             . '<input type="hidden" name="action" value="push_firewall"><input type="hidden" name="firewall_id" value="' . $firewallId . '">'
             . '<input type="hidden" name="return" value="' . $h($returnTo) . '">'
