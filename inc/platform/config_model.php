@@ -119,6 +119,12 @@ if (!function_exists('platform_legacy_endpoint')) {
     }
 }
 
+if (!function_exists('platform_mvc_prefix')) {
+    function platform_mvc_prefix(string $family): string {
+        return $family === 'durgfw' ? '/durgfw/DurgFW' : '/opnsense/OPNsense';
+    }
+}
+
 if (!function_exists('platform_normalize_config')) {
     /**
      * Normalize a config.xml.
@@ -139,6 +145,7 @@ if (!function_exists('platform_normalize_config')) {
         $family = match ($rootName) {
             'opnsense' => 'opnsense',
             'pfsense'  => 'pfsense',
+            'durgfw'   => 'durgfw',
             default    => null,
         };
         if ($family === null) {
@@ -207,7 +214,7 @@ if (!function_exists('platform_norm_system')) {
             'dns_servers' => $dns,
             'ntp_servers' => $ntp,
             'webgui'      => $mgmt,
-            'ssh_enabled' => $family === 'opnsense'
+            'ssh_enabled' => in_array($family, ['opnsense', 'durgfw'], true)
                 ? (isset($sys->ssh) && platform_xml_flag($sys->ssh, 'enabled'))
                 : (isset($sys->ssh) && platform_xml_flag($sys->ssh, 'enable')),
         ];
@@ -288,7 +295,7 @@ if (!function_exists('platform_norm_aliases')) {
         $out = [];
 
         // OPNsense MVC aliases (OPNsense/Firewall/Alias/aliases/alias[@uuid]).
-        $mvc = $root->xpath('/opnsense/OPNsense/Firewall/Alias/aliases/alias') ?: [];
+        $mvc = $root->xpath(platform_mvc_prefix($family) . '/Firewall/Alias/aliases/alias') ?: [];
         foreach ($mvc as $a) {
             $out[] = [
                 'id'          => (string)($a['uuid'] ?? ''),
@@ -340,7 +347,7 @@ if (!function_exists('platform_norm_filter')) {
         $out = [];
 
         // OPNsense MVC rules, ordered by <sequence> within their own section.
-        $mvc = $root->xpath('/opnsense/OPNsense/Firewall/Filter/rules/rule') ?: [];
+        $mvc = $root->xpath(platform_mvc_prefix($family) . '/Firewall/Filter/rules/rule') ?: [];
         $mvcRows = [];
         foreach ($mvc as $docIndex => $r) {
             $mvcRows[] = [
@@ -482,7 +489,7 @@ if (!function_exists('platform_norm_nat')) {
             }
         }
         // OPNsense MVC 1:1 NAT.
-        foreach ($root->xpath('/opnsense/OPNsense/Firewall/Filter/onetoone/rule') ?: [] as $r) {
+        foreach ($root->xpath(platform_mvc_prefix($family) . '/Firewall/Filter/onetoone/rule') ?: [] as $r) {
             $nat['one_to_one'][] = [
                 'interface' => platform_xml_text($r, 'interface'),
                 'external'  => platform_xml_text($r, 'external'),
@@ -521,7 +528,7 @@ if (!function_exists('platform_norm_gateways')) {
         if (isset($root->gateways)) {
             foreach ($root->gateways->gateway_item as $g) { $items[] = $g; }
         }
-        foreach ($root->xpath('/opnsense/OPNsense/Gateways/gateway_item') ?: [] as $g) { $items[] = $g; }
+        foreach ($root->xpath(platform_mvc_prefix($family) . '/Gateways/gateway_item') ?: [] as $g) { $items[] = $g; }
         foreach ($items as $g) {
             $out[] = [
                 'name'      => platform_xml_text($g, 'name'),
@@ -547,9 +554,9 @@ if (!function_exists('platform_norm_wireguard')) {
         $instances = [];
         $peers = [];
 
-        if ($family === 'opnsense') {
+        if (in_array($family, ['opnsense', 'durgfw'], true)) {
             $byUuid = [];
-            foreach ($root->xpath('/opnsense/OPNsense/wireguard/client/clients/client') ?: [] as $c) {
+            foreach ($root->xpath(platform_mvc_prefix($family) . '/wireguard/client/clients/client') ?: [] as $c) {
                 $uuid = (string)($c['uuid'] ?? '');
                 $byUuid[$uuid] = [
                     'id'          => $uuid,
@@ -565,7 +572,7 @@ if (!function_exists('platform_norm_wireguard')) {
                     'instance'    => null,
                 ];
             }
-            foreach ($root->xpath('/opnsense/OPNsense/wireguard/server/servers/server') ?: [] as $s) {
+            foreach ($root->xpath(platform_mvc_prefix($family) . '/wireguard/server/servers/server') ?: [] as $s) {
                 $uuid = (string)($s['uuid'] ?? '');
                 $instanceNo = platform_xml_text($s, 'instance');
                 $peerIds = platform_split_list(platform_xml_text($s, 'peers'));
@@ -679,11 +686,11 @@ if (!function_exists('platform_norm_ipsec')) {
         // OPNsense Swanctl (connections + children).
         $connections = [];
         $locals = [];
-        foreach ($root->xpath('/opnsense/OPNsense/Swanctl/locals/local') ?: [] as $l) {
+        foreach ($root->xpath(platform_mvc_prefix($family) . '/Swanctl/locals/local') ?: [] as $l) {
             $locals[(string)$l->connection][] = platform_xml_text($l, 'id');
         }
         $children = [];
-        foreach ($root->xpath('/opnsense/OPNsense/Swanctl/children/child') ?: [] as $c) {
+        foreach ($root->xpath(platform_mvc_prefix($family) . '/Swanctl/children/child') ?: [] as $c) {
             $children[(string)$c->connection][] = [
                 'id'          => (string)($c['uuid'] ?? ''),
                 'enabled'     => platform_xml_bool01($c, 'enabled', true),
@@ -694,7 +701,7 @@ if (!function_exists('platform_norm_ipsec')) {
                 'description' => platform_xml_text($c, 'description'),
             ];
         }
-        foreach ($root->xpath('/opnsense/OPNsense/Swanctl/Connections/Connection') ?: [] as $c) {
+        foreach ($root->xpath(platform_mvc_prefix($family) . '/Swanctl/Connections/Connection') ?: [] as $c) {
             $uuid = (string)($c['uuid'] ?? '');
             $connections[] = [
                 'id'          => $uuid,
@@ -745,7 +752,7 @@ if (!function_exists('platform_norm_openvpn')) {
             }
         }
         // OPNsense MVC instances.
-        foreach ($root->xpath('/opnsense/OPNsense/OpenVPN/Instances/Instance') ?: [] as $i) {
+        foreach ($root->xpath(platform_mvc_prefix($family) . '/OpenVPN/Instances/Instance') ?: [] as $i) {
             $role = platform_xml_text($i, 'role', 'server');
             $row = [
                 'id'          => (string)($i['uuid'] ?? ''),
@@ -803,7 +810,7 @@ if (!function_exists('platform_norm_ha')) {
         $h = $root->hasync ?? null;
         $items = [];
         if ($h !== null) {
-            if ($family === 'opnsense') {
+            if (in_array($family, ['opnsense', 'durgfw'], true)) {
                 $items = platform_split_list(platform_xml_text($h, 'syncitems'));
             } else {
                 // pfSense: one <synchronizeX>on</synchronizeX> element per item.
@@ -851,7 +858,7 @@ if (!function_exists('platform_norm_logging')) {
                 if ($v !== null) { $remote[] = $v; }
             }
         }
-        foreach ($root->xpath('/opnsense/OPNsense/Syslog/destinations/destination') ?: [] as $d) {
+        foreach ($root->xpath(platform_mvc_prefix($family) . '/Syslog/destinations/destination') ?: [] as $d) {
             $remote[] = trim((platform_xml_text($d, 'hostname') ?? '') . ':' . (platform_xml_text($d, 'port') ?? ''), ':');
         }
         return ['remote_servers' => $remote];

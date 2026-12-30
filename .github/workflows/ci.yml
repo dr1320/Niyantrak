@@ -789,6 +789,9 @@ jobs:
       - name: Platform detection, capabilities and dispatch suite
         run: php tests/platform_test.php
 
+      - name: DURG-FW platform detection, adapter and config model suite
+        run: php tests/durgfw_platform_test.php
+
       - name: Platform handling through the check-in endpoint
         run: php tests/platform_checkin_test.php
 

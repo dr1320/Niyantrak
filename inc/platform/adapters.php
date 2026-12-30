@@ -124,7 +124,7 @@ abstract class OpnmgrBaseAdapter implements OpnmgrPlatformAdapter {
     }
 }
 
-final class OpnmgrOpnsenseAdapter extends OpnmgrBaseAdapter {
+class OpnmgrOpnsenseAdapter extends OpnmgrBaseAdapter {
     public function family(): string { return 'opnsense'; }
     public function label(?string $edition = null): string { return 'OPNsense'; }
     public function configRoot(): ?string { return 'opnsense'; }
@@ -188,6 +188,57 @@ final class OpnmgrOpnsenseAdapter extends OpnmgrBaseAdapter {
             ? "/bin/sh -c '/usr/local/sbin/configctl filter refresh_aliases; /usr/local/sbin/configctl filter reload; /usr/local/sbin/configctl cron restart'"
             : '/usr/local/etc/rc.reload_all');
         return 'cd /usr/local/opnsense/mvc || exit 4' . "\n"
+             . 'OPNMGR_CFG="$' . $tmpVar . '" /usr/local/bin/php -r ' . escapeshellarg($php) . ' || exit $?' . "\n"
+             . $after . "\n";
+    }
+}
+
+/**
+ * DURG-FW (OPNsense-derived, hardened build with DurgFW/durgfw identifiers).
+ * Uses <durgfw> / <DurgFW> config root and durgfw-update / /usr/local/durgfw/mvc.
+ */
+final class OpnmgrDurgfwAdapter extends OpnmgrOpnsenseAdapter {
+    public function family(): string { return 'durgfw'; }
+    public function label(?string $edition = null): string { return 'DURG-FW'; }
+    public function configRoot(): ?string { return 'durgfw'; }
+
+    public function buildAction(string $action, array $p): ?string {
+        $common = $this->commonAction($action, $p);
+        if ($common !== null) {
+            return $common;
+        }
+        return match ($action) {
+            'check_updates'   => '/usr/local/sbin/durgfw-update -c',
+            'install_updates' => '/usr/local/sbin/durgfw-update -bkp',
+            default           => parent::buildAction($action, $p),
+        };
+    }
+
+    public function capabilityImplementation(string $capability, array $firewall): array {
+        return match ($capability) {
+            'firmware.install' => ['implemented' => true, 'reason' => 'durgfw-update -bkp'],
+            'config.restore'   => ['implemented' => true, 'reason' => 'DurgFW\\Core\\Config::restoreBackup() then rc.reload_all'],
+            'policy.apply'     => ['implemented' => true, 'reason' => 'Full-config install through DurgFW\\Core\\Config::restoreBackup() with a local recovery timer',
+                                   'requires_probe' => 'durgfw_config_api'],
+            default            => parent::capabilityImplementation($capability, $firewall),
+        };
+    }
+
+    public function foreignTools(): array {
+        return ['pfSsh.php', 'pfSense-upgrade', '/etc/inc/globals.inc', 'opnmgr_agent.sh', '/cf/conf/',
+                'opnsense-update', 'opnsense-version'];
+    }
+
+    public function installConfigShell(string $tmpVar, string $reason, string $reload = 'full'): ?string {
+        $php = 'require_once "script/load_phalcon.php";'
+             . '$f = getenv("OPNMGR_CFG");'
+             . '$ok = DurgFW\\Core\\Config::getInstance()->restoreBackup($f);'
+             . 'echo $ok ? "OPNMGR_INSTALL=ok\\n" : "OPNMGR_INSTALL=rejected\\n";'
+             . 'exit($ok ? 0 : 3);';
+        $after = opnmgr_detached_shell($reload === 'filter'
+            ? "/bin/sh -c '/usr/local/sbin/configctl filter refresh_aliases; /usr/local/sbin/configctl filter reload; /usr/local/sbin/configctl cron restart'"
+            : '/usr/local/etc/rc.reload_all');
+        return 'cd /usr/local/durgfw/mvc || exit 4' . "\n"
              . 'OPNMGR_CFG="$' . $tmpVar . '" /usr/local/bin/php -r ' . escapeshellarg($php) . ' || exit $?' . "\n"
              . $after . "\n";
     }

@@ -28,7 +28,7 @@
 require_once __DIR__ . '/adapters.php';
 require_once __DIR__ . '/config_model.php';
 
-const PLATFORM_FAMILIES = ['opnsense', 'pfsense'];
+const PLATFORM_FAMILIES = ['opnsense', 'pfsense', 'durgfw'];
 
 if (!function_exists('platform_capability_catalog')) {
     /**
@@ -165,6 +165,9 @@ if (!function_exists('platform_detect')) {
         // 1. Product-specific markers observed by the agent on the firewall.
         if (!empty($markers['opnsense_version_bin'])) {
             $votes[] = ['opnsense', 'high', 'agent:opnsense-version'];
+        }
+        if (!empty($markers['durgfw_version_bin'])) {
+            $votes[] = ['durgfw', 'high', 'agent:durgfw-version'];
         }
         if (!empty($markers['pfsense_globals'])) {
             $votes[] = ['pfsense', 'high', 'agent:/etc/inc/globals.inc'];
@@ -306,6 +309,7 @@ if (!function_exists('platform_adapter')) {
         return match ($family) {
             'opnsense' => new OpnmgrOpnsenseAdapter(),
             'pfsense'  => new OpnmgrPfsenseAdapter(),
+            'durgfw'   => new OpnmgrDurgfwAdapter(),
             default    => new OpnmgrUnknownAdapter(),
         };
     }

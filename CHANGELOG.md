@@ -6,6 +6,14 @@ All notable changes to Niyantrak (formerly OPNManager) are documented here.
 
 ---
 
+## Version 3.151.0
+**Released**: December 30, 2026 | **Agent**: v1.9.9 | **pfSense agent**: v1.0.8
+
+### Added
+- **DURG-FW platform support**: added `durgfw` platform detection (`durgfw-version` marker and `<durgfw>` config root), `OpnmgrDurgfwAdapter` (`durgfw-update`, `DurgFW\Core\Config::restoreBackup()`, `/usr/local/durgfw/mvc`), backup upload validation for `<durgfw>`, `/durgfw/DurgFW/*` XML config normalization, rules editor/policy root support, and `DURG-FW` UI labels. Covered by synthetic fixture tests in `tests/durgfw_platform_test.php`; not yet exercised on real DURG-FW hardware.
+
+---
+
 ## Version 3.150.1
 **Released**: December 30, 2026 | **Agent**: v1.9.9 | **pfSense agent**: v1.0.8
 

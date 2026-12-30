@@ -1,5 +1,14 @@
 [
     {
+        "version": "3.151.0",
+        "date": "2026-12-30",
+        "type": "minor",
+        "title": "DURG-FW platform support",
+        "changes": [
+            "NEW: Added DURG-FW platform detection (durgfw-version marker and <durgfw> config root), OpnmgrDurgfwAdapter (durgfw-update, DurgFW\\Core\\Config, /usr/local/durgfw/mvc), backup validation for <durgfw>, /durgfw/DurgFW/* XML config normalization, and dashboard/rules/overview UI labels."
+        ]
+    },
+    {
         "version": "3.150.1",
         "date": "2026-12-30",
         "type": "patch",

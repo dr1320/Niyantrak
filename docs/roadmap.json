@@ -3589,6 +3589,30 @@
       "tests": [
         "tests/design_system_test.php"
       ]
+    },
+    {
+      "id": "platform.durgfw",
+      "category": "fleet",
+      "title": "DURG-FW platform support",
+      "scope": "current",
+      "development": "complete",
+      "testLevel": "unit",
+      "validation": "none",
+      "readiness": "not_ready",
+      "note": "3.151.0: Added DURG-FW platform detection (durgfw_version_bin marker and <durgfw> config root), OpnmgrDurgfwAdapter (durgfw-update, DurgFW\\Core\\Config::restoreBackup(), /usr/local/durgfw/mvc), backup validation for <durgfw>, /durgfw/DurgFW/* XML config normalization, rules editor/policy root support, and DURG-FW UI labels. Tested against synthetic fixture tests/fixtures/configs/durgfw-26.7.4-synthetic.xml in tests/durgfw_platform_test.php; not yet exercised on real DURG-FW hardware.",
+      "implementation": [
+        "inc/platform/platform.php",
+        "inc/platform/adapters.php",
+        "inc/platform/config_model.php",
+        "inc/backup_storage.php",
+        "inc/rules_editor.php",
+        "inc/policy/render.php",
+        "inc/dashboard/data.php"
+      ],
+      "tests": [
+        "tests/durgfw_platform_test.php"
+      ],
+      "docs": "docs/PLATFORMS.md"
     }
   ]
 }
